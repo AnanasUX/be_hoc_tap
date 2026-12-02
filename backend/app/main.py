@@ -1,0 +1,221 @@
+from datetime import datetime, timezone
+from typing import List
+from fastapi import Depends, FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.orm import Session, joinedload
+
+from . import models, schemas
+from .database import Base, SessionLocal, engine, get_db
+from .seed import seed_database
+
+Base.metadata.create_all(bind=engine)
+
+app = FastAPI(title="BÉ VUI HỌC API", version="1.0.0")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.on_event("startup")
+def on_startup():
+    db = SessionLocal()
+    try:
+        seed_database(db)
+    finally:
+        db.close()
+
+
+@app.get("/api/health")
+def health_check():
+    return {"status": "ok", "app": "BÉ VUI HỌC"}
+
+
+@app.get("/api/topics", response_model=List[schemas.TopicOut])
+def list_topics(db: Session = Depends(get_db)):
+    topics = (
+        db.query(models.LearningTopic)
+        .options(joinedload(models.LearningTopic.lessons).joinedload(models.Lesson.questions))
+        .order_by(models.LearningTopic.sort_order)
+        .all()
+    )
+    # Filter to published lessons/questions for child view
+    for t in topics:
+        t.lessons = [l for l in sorted(t.lessons, key=lambda x: x.sort_order) if l.status == "published"]
+        for l in t.lessons:
+            l.questions = [q for q in sorted(l.questions, key=lambda x: x.sort_order) if q.status == "published"]
+    return topics
+
+
+@app.get("/api/lessons/{slug}", response_model=schemas.LessonOut)
+def get_lesson(slug: str, db: Session = Depends(get_db)):
+    lesson = (
+        db.query(models.Lesson)
+        .options(joinedload(models.Lesson.questions))
+        .filter(models.Lesson.slug == slug)
+        .first()
+    )
+    if not lesson:
+        raise HTTPException(status_code=404, detail="Không tìm thấy bài học")
+    lesson.questions = [
+        q for q in sorted(lesson.questions, key=lambda x: x.sort_order) if q.status == "published"
+    ]
+    return lesson
+
+
+@app.get("/api/student", response_model=schemas.StudentOut)
+def get_student(db: Session = Depends(get_db)):
+    student = db.query(models.StudentProfile).first()
+    if not student:
+        raise HTTPException(status_code=404, detail="Chưa có hồ sơ bé")
+    return student
+
+
+@app.patch("/api/student", response_model=schemas.StudentOut)
+def update_student(payload: schemas.StudentUpdate, db: Session = Depends(get_db)):
+    student = db.query(models.StudentProfile).first()
+    if not student:
+        raise HTTPException(status_code=404, detail="Chưa có hồ sơ bé")
+    for field, value in payload.model_dump(exclude_unset=True).items():
+        setattr(student, field, value)
+    db.commit()
+    db.refresh(student)
+    return student
+
+
+@app.get("/api/progress", response_model=List[schemas.ProgressOut])
+def get_progress(student_id: int = 1, db: Session = Depends(get_db)):
+    return (
+        db.query(models.StudentLessonProgress)
+        .filter(models.StudentLessonProgress.student_id == student_id)
+        .all()
+    )
+
+
+@app.post("/api/progress", response_model=schemas.ProgressOut)
+def save_progress(payload: schemas.ProgressUpsert, db: Session = Depends(get_db)):
+    student = db.query(models.StudentProfile).filter(models.StudentProfile.id == payload.student_id).first()
+    if not student:
+        raise HTTPException(status_code=404, detail="Không tìm thấy hồ sơ bé")
+
+    record = (
+        db.query(models.StudentLessonProgress)
+        .filter(
+            models.StudentLessonProgress.student_id == payload.student_id,
+            models.StudentLessonProgress.lesson_id == payload.lesson_id,
+        )
+        .first()
+    )
+    is_new_completion = False
+    if record:
+        if payload.completed and not record.completed:
+            is_new_completion = True
+        record.completed = record.completed or payload.completed
+        record.stars_earned = max(record.stars_earned, payload.stars_earned)
+        record.attempts += 1
+        record.last_played_at = datetime.now(timezone.utc)
+    else:
+        is_new_completion = payload.completed
+        record = models.StudentLessonProgress(
+            student_id=payload.student_id,
+            lesson_id=payload.lesson_id,
+            completed=payload.completed,
+            stars_earned=payload.stars_earned,
+            attempts=1,
+        )
+        db.add(record)
+
+    if is_new_completion:
+        student.stars += payload.stars_earned
+        student.hearts += 1
+        if student.stars % 5 == 0:
+            student.flowers += 1
+
+    db.commit()
+    db.refresh(record)
+    return record
+
+
+@app.get("/api/parent/settings", response_model=schemas.ParentSettingOut)
+def get_parent_settings(student_id: int = 1, db: Session = Depends(get_db)):
+    setting = db.query(models.ParentSetting).filter(models.ParentSetting.student_id == student_id).first()
+    if not setting:
+        raise HTTPException(status_code=404, detail="Không tìm thấy cài đặt")
+    return setting
+
+
+@app.patch("/api/parent/settings", response_model=schemas.ParentSettingOut)
+def update_parent_settings(payload: schemas.ParentSettingUpdate, student_id: int = 1, db: Session = Depends(get_db)):
+    setting = db.query(models.ParentSetting).filter(models.ParentSetting.student_id == student_id).first()
+    if not setting:
+        raise HTTPException(status_code=404, detail="Không tìm thấy cài đặt")
+    for field, value in payload.model_dump(exclude_unset=True).items():
+        setattr(setting, field, value)
+    db.commit()
+    db.refresh(setting)
+    return setting
+
+
+@app.get("/api/parent/report")
+def get_parent_report(student_id: int = 1, db: Session = Depends(get_db)):
+    student = db.query(models.StudentProfile).filter(models.StudentProfile.id == student_id).first()
+    progress = (
+        db.query(models.StudentLessonProgress)
+        .filter(models.StudentLessonProgress.student_id == student_id)
+        .all()
+    )
+    lesson_ids = [p.lesson_id for p in progress if p.completed]
+    completed_lessons = (
+        db.query(models.Lesson).filter(models.Lesson.id.in_(lesson_ids)).all()
+        if lesson_ids
+        else []
+    )
+    return {
+        "student": student,
+        "completed_count": len(completed_lessons),
+        "completed_lessons": [{"id": l.id, "title": l.title, "badge": l.badge_label} for l in completed_lessons],
+        "total_stars": student.stars if student else 0,
+        "total_flowers": student.flowers if student else 0,
+    }
+
+
+# --- CMS Endpoints ---
+@app.get("/api/cms/questions", response_model=List[schemas.QuestionOut])
+def cms_list_questions(db: Session = Depends(get_db)):
+    return db.query(models.Question).order_by(models.Question.lesson_id, models.Question.sort_order).all()
+
+
+@app.post("/api/cms/questions", response_model=schemas.QuestionOut)
+def cms_create_question(payload: schemas.QuestionCreate, db: Session = Depends(get_db)):
+    data = payload.model_dump()
+    q = models.Question(**data)
+    db.add(q)
+    db.commit()
+    db.refresh(q)
+    return q
+
+
+@app.patch("/api/cms/questions/{question_id}", response_model=schemas.QuestionOut)
+def cms_update_question(question_id: int, payload: schemas.QuestionUpdate, db: Session = Depends(get_db)):
+    q = db.query(models.Question).filter(models.Question.id == question_id).first()
+    if not q:
+        raise HTTPException(status_code=404, detail="Không tìm thấy câu hỏi")
+    for field, value in payload.model_dump(exclude_unset=True).items():
+        setattr(q, field, value)
+    db.commit()
+    db.refresh(q)
+    return q
+
+
+@app.delete("/api/cms/questions/{question_id}")
+def cms_delete_question(question_id: int, db: Session = Depends(get_db)):
+    q = db.query(models.Question).filter(models.Question.id == question_id).first()
+    if not q:
+        raise HTTPException(status_code=404, detail="Không tìm thấy câu hỏi")
+    db.delete(q)
+    db.commit()
+    return {"deleted": True, "id": question_id}

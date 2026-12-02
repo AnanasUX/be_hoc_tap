@@ -1,0 +1,333 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowLeft, Volume2 } from "lucide-react";
+import { Mascot } from "./Mascot";
+import { RewardScreen } from "./RewardScreen";
+import { audioEngine } from "@/lib/audioEngine";
+import { AgeGroupCode, Lesson, MascotState, OptionItem } from "@/lib/types";
+
+interface GameEngineProps {
+  lesson: Lesson;
+  ageGroup: AgeGroupCode | string;
+  onComplete: (lessonId: number, starsEarned: number) => void;
+  onExit: () => void;
+  onPlayNextLesson: () => void;
+}
+
+const CARD_STYLES: Record<string, string> = {
+  sunny: "bg-amber-100 border-amber-400 text-amber-900 hover:bg-amber-200",
+  sky: "bg-sky-100 border-sky-400 text-sky-900 hover:bg-sky-200",
+  meadow: "bg-emerald-100 border-emerald-400 text-emerald-900 hover:bg-emerald-200",
+  berry: "bg-rose-100 border-rose-400 text-rose-900 hover:bg-rose-200",
+  lavender: "bg-violet-100 border-violet-400 text-violet-900 hover:bg-violet-200",
+};
+
+export function GameEngine({
+  lesson,
+  ageGroup,
+  onComplete,
+  onExit,
+  onPlayNextLesson,
+}: GameEngineProps) {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [mascotState, setMascotState] = useState<MascotState>("idle");
+  const [speechBubble, setSpeechBubble] = useState<string>("");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [isCorrectLock, setIsCorrectLock] = useState(false);
+  const [wobbleId, setWobbleId] = useState<string | null>(null);
+  const [finished, setFinished] = useState(false);
+
+  const questions = lesson.questions;
+  const currentQ = questions[currentIndex];
+
+  // Adapt max options gently for 3-4 age group if needed
+  const visibleOptions: OptionItem[] = React.useMemo(() => {
+    if (!currentQ) return [];
+    if (ageGroup === "3-4" && currentQ.options.length > 3) {
+      const correct = currentQ.options.find(
+        (o) => o.id === currentQ.correct_option_id
+      );
+      const others = currentQ.options
+        .filter((o) => o.id !== currentQ.correct_option_id)
+        .slice(0, 2);
+      return correct ? [correct, ...others] : currentQ.options.slice(0, 3);
+    }
+    return currentQ.options;
+  }, [currentQ, ageGroup]);
+
+  useEffect(() => {
+    if (!currentQ || finished) return;
+    setSelectedId(null);
+    setIsCorrectLock(false);
+    setWobbleId(null);
+    setMascotState("happy");
+    setSpeechBubble(currentQ.prompt_text);
+
+    const timer = setTimeout(() => {
+      audioEngine.speak(currentQ.prompt_audio_text);
+      setMascotState("idle");
+    }, 250);
+
+    return () => clearTimeout(timer);
+  }, [currentIndex, currentQ, finished]);
+
+  if (!questions || questions.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh] p-6 text-center">
+        <Mascot state="encouraging" size="lg" speechBubble="Bài học này đang được chuẩn bị thêm nhé!" />
+        <button
+          type="button"
+          onClick={onExit}
+          className="toy-btn mt-6 rounded-3xl bg-sky-400 text-white font-black text-xl px-8 py-4 border-b-[6px] border-sky-600 cursor-pointer"
+        >
+          Quay lại
+        </button>
+      </div>
+    );
+  }
+
+  if (finished) {
+    return (
+      <RewardScreen
+        lesson={lesson}
+        starsEarned={questions.length}
+        onPlayNext={onPlayNextLesson}
+        onGoHome={onExit}
+      />
+    );
+  }
+
+  const handleReplayAudio = () => {
+    audioEngine.playTap();
+    setMascotState("happy");
+    audioEngine.speak(currentQ.prompt_audio_text, () => setMascotState("idle"));
+  };
+
+  const handleOptionTap = (option: OptionItem) => {
+    if (isCorrectLock) return;
+    setSelectedId(option.id);
+
+    if (option.id === currentQ.correct_option_id) {
+      // Positive Reinforcement!
+      setIsCorrectLock(true);
+      setMascotState("excited");
+      setSpeechBubble(currentQ.praise_text);
+      audioEngine.playCorrect();
+      audioEngine.speak(currentQ.praise_text);
+
+      setTimeout(() => {
+        if (currentIndex + 1 < questions.length) {
+          setCurrentIndex((prev) => prev + 1);
+        } else {
+          setFinished(true);
+          onComplete(lesson.id, questions.length);
+        }
+      }, 1700);
+    } else {
+      // Gentle Encouragement (never a harsh X or penalty!)
+      setWobbleId(option.id);
+      setMascotState("encouraging");
+      setSpeechBubble(currentQ.encourage_text);
+      audioEngine.playEncourage();
+      audioEngine.speak(currentQ.encourage_text);
+
+      setTimeout(() => {
+        setWobbleId(null);
+        setMascotState("idle");
+      }, 900);
+    }
+  };
+
+  const isBubbleGame = currentQ.activity_type === "bubble_pop";
+
+  return (
+    <div className="max-w-4xl mx-auto px-4 py-4 sm:py-6 flex flex-col min-h-[85vh]">
+      {/* Top Bar */}
+      <div className="flex items-center justify-between gap-4 mb-4">
+        <button
+          type="button"
+          onClick={() => {
+            audioEngine.playTap();
+            audioEngine.stopSpeaking();
+            onExit();
+          }}
+          aria-label="Quay lại"
+          className="toy-btn flex items-center gap-2 rounded-2xl bg-white px-4 py-3 text-lg font-extrabold text-[#2B2D42] border-2 border-slate-200 border-b-[5px] shadow-sm cursor-pointer"
+        >
+          <ArrowLeft className="w-6 h-6 text-sky-500" />
+          <span className="hidden sm:inline">Quay lại</span>
+        </button>
+
+        {/* Star Progress Bar */}
+        <div className="flex items-center gap-2 bg-white/90 rounded-full px-5 py-2.5 border-2 border-amber-200 shadow-sm">
+          {questions.map((q, idx) => {
+            const done = idx < currentIndex || (idx === currentIndex && isCorrectLock);
+            const active = idx === currentIndex && !isCorrectLock;
+            return (
+              <motion.span
+                key={q.id}
+                animate={active ? { scale: [1, 1.2, 1] } : { scale: 1 }}
+                transition={{ repeat: active ? Infinity : 0, duration: 1.5 }}
+                className={`text-2xl sm:text-3xl transition-all ${
+                  done
+                    ? "opacity-100 drop-shadow"
+                    : active
+                    ? "opacity-90"
+                    : "opacity-30 grayscale"
+                }`}
+              >
+                ⭐
+              </motion.span>
+            );
+          })}
+        </div>
+
+        {/* Replay Voice Button */}
+        <button
+          type="button"
+          onClick={handleReplayAudio}
+          aria-label="Nghe lại"
+          className="toy-btn flex items-center gap-2 rounded-2xl bg-amber-400 hover:bg-amber-300 text-amber-950 px-4 py-3 text-lg font-black border-b-[5px] border-amber-600 shadow-sm cursor-pointer"
+        >
+          <Volume2 className="w-6 h-6" />
+          <span className="hidden sm:inline">Nghe lại</span>
+        </button>
+      </div>
+
+      {/* Mascot + Prompt */}
+      <div className="flex flex-col items-center justify-center my-2">
+        <Mascot
+          state={mascotState}
+          size="md"
+          speechBubble={speechBubble}
+          onClick={handleReplayAudio}
+        />
+      </div>
+
+      {/* Center Target / Sample Audio Card */}
+      <div className="flex justify-center my-3">
+        <motion.button
+          type="button"
+          whileHover={{ scale: 1.03 }}
+          whileTap={{ scale: 0.95 }}
+          onClick={() => {
+            audioEngine.playTap();
+            audioEngine.speak(
+              currentQ.sample_audio_text || currentQ.prompt_audio_text
+            );
+          }}
+          className="toy-btn inline-flex items-center gap-4 rounded-[2rem] bg-white px-8 py-4 shadow-md border-4 border-sky-200 cursor-pointer"
+        >
+          <span className="flex items-center justify-center w-12 h-12 rounded-full bg-sky-400 text-white shadow-inner">
+            <Volume2 className="w-7 h-7" />
+          </span>
+          <span className="text-3xl sm:text-5xl font-black text-[#2B2D42] tracking-wide">
+            {currentQ.target_display || currentQ.prompt_text}
+          </span>
+        </motion.button>
+      </div>
+
+      {/* Options Grid */}
+      <div className="flex-1 flex items-center justify-center py-4">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={currentQ.id}
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -18 }}
+            className={`grid gap-5 w-full ${
+              visibleOptions.length === 2
+                ? "grid-cols-1 sm:grid-cols-2 max-w-2xl"
+                : visibleOptions.length === 3
+                ? "grid-cols-1 sm:grid-cols-3 max-w-3xl"
+                : "grid-cols-2 sm:grid-cols-4 max-w-4xl"
+            }`}
+          >
+            {visibleOptions.map((option, idx) => {
+              const colorClass =
+                CARD_STYLES[option.color || "sunny"] || CARD_STYLES.sunny;
+              const isSelectedCorrect =
+                isCorrectLock && option.id === currentQ.correct_option_id;
+              const isWobbling = wobbleId === option.id;
+
+              return (
+                <motion.button
+                  key={option.id}
+                  type="button"
+                  onClick={() => handleOptionTap(option)}
+                  animate={
+                    isSelectedCorrect
+                      ? { scale: [1, 1.12, 1.05], rotate: [0, -3, 3, 0] }
+                      : isWobbling
+                      ? { x: [0, -10, 10, -8, 8, 0] }
+                      : isBubbleGame
+                      ? { y: [0, -10, 0] }
+                      : {}
+                  }
+                  transition={
+                    isBubbleGame && !isSelectedCorrect && !isWobbling
+                      ? {
+                          repeat: Infinity,
+                          duration: 2.4 + idx * 0.4,
+                          ease: "easeInOut",
+                        }
+                      : { duration: 0.45 }
+                  }
+                  className={`toy-btn relative flex flex-col items-center justify-center ${
+                    isBubbleGame
+                      ? "rounded-full aspect-square max-w-[200px] mx-auto w-full"
+                      : "rounded-[2rem] min-h-[150px] sm:min-h-[185px]"
+                  } p-6 border-4 border-b-[10px] shadow-xl cursor-pointer ${colorClass} ${
+                    isSelectedCorrect
+                      ? "ring-8 ring-emerald-300 border-emerald-500"
+                      : ""
+                  }`}
+                >
+                  {/* Star burst on correct */}
+                  {isSelectedCorrect && (
+                    <motion.span
+                      initial={{ scale: 0, opacity: 0 }}
+                      animate={{ scale: 1.4, opacity: 1 }}
+                      className="absolute -top-4 -right-2 text-4xl pointer-events-none"
+                    >
+                      🌟
+                    </motion.span>
+                  )}
+
+                  {option.emoji && !isBubbleGame && (
+                    <span className="text-6xl sm:text-7xl mb-2 drop-shadow-sm">
+                      {option.emoji}
+                    </span>
+                  )}
+
+                  {isBubbleGame ? (
+                    <span className="text-5xl sm:text-6xl font-black drop-shadow-sm">
+                      {option.label}
+                    </span>
+                  ) : (
+                    <div className="flex items-baseline gap-2">
+                      <span
+                        className={`font-black ${
+                          option.emoji ? "text-2xl sm:text-3xl" : "text-5xl sm:text-7xl"
+                        }`}
+                      >
+                        {option.label}
+                      </span>
+                      {option.sublabel && (
+                        <span className="text-2xl sm:text-4xl font-extrabold opacity-75">
+                          {option.sublabel}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </motion.button>
+              );
+            })}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}

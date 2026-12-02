@@ -1,0 +1,138 @@
+import hashlib
+import json
+import os
+from gtts import gTTS
+
+OUTPUT_DIR = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "frontend", "public", "audio")
+)
+MANIFEST_PATH = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "frontend", "src", "lib", "audioManifest.json")
+)
+
+PHRASES = [
+    # Greetings & UI
+    "Âm thanh đã bật rồi!",
+    "Chào Bé Bông! Hôm nay mình cùng khám phá tiếng Việt nhé!",
+    "Chào Bé Yêu! Hôm nay mình cùng khám phá tiếng Việt nhé!",
+    # Topics
+    "Vườn chữ cái! Khám phá 29 chữ cái tiếng Việt",
+    "Thế giới con vật! Nghe tiếng kêu và gọi tên bạn nhỏ",
+    "Khu vườn từ ngữ! Trái cây, đồ chơi và thế giới quanh bé",
+    "Ngôi nhà dấu thanh! Làm quen sắc, huyền, hỏi, ngã, nặng",
+    "Góc kể chuyện! Nghe truyện tranh tương tác cùng Thỏ Mây",
+    # Lesson 1: Khu chữ A
+    "Con ơi! Hãy chạm vào chữ A nào!",
+    "Chữ A",
+    "Chữ B",
+    "Chữ O",
+    "Chữ C",
+    "Chữ E",
+    "Giỏi quá! Đúng là chữ A rồi!",
+    "Không sao đâu! Mình thử tìm lại chữ A nhé!",
+    "Đâu là quả táo đỏ ngon lành nhỉ?",
+    "Quả táo",
+    "Quả chuối",
+    "Con cá",
+    "Tuyệt vời! Quả táo đỏ mọng đây rồi!",
+    "Ồ chưa phải quả táo rồi! Bé chọn lại nhé!",
+    "Bong bóng bay lên rồi! Con hãy chạm vào bong bóng có chữ A nhé!",
+    "Bùm! Con bắt đúng bong bóng chữ A rồi!",
+    "Suýt nữa thì trúng rồi! Thử lại nào bé ơi!",
+    "Wow! Con đã khám phá xong Khu chữ A rồi! Giỏi quá!",
+    # Lesson 2: Khu chữ Ă
+    "Con ơi! Hãy tìm chữ Ă có chiếc mũ trăng khuyết nhỏ xinh nào!",
+    "Chữ Ă",
+    "Chữ Â",
+    "Chính xác rồi! Chữ Ă có trăng khuyết ở trên đầu!",
+    "Chú ý chiếc mũ trăng khuyết nha! Mình thử lại nhé!",
+    "Nghe thật kỹ nhé: Mặt trăng! Con hãy chọn hình mặt trăng nào!",
+    "Mặt trăng",
+    "Mặt trời",
+    "Con làm tốt lắm! Mặt trăng tỏa sáng lung linh!",
+    "Không sao đâu! Nghe lại và chọn hình mặt trăng nhé!",
+    "Wow! Con đã khám phá xong Khu chữ Ă rồi! Giỏi quá!",
+    # Lesson 3: Khu chữ Â
+    "Con hãy tìm chữ Â đội chiếc nón xinh xắn nhé!",
+    "Giỏi quá! Chữ Â đội nón đây rồi!",
+    "Gần đúng rồi! Chữ Â có chiếc nón hình tam giác nha!",
+    "Wow! Con đã khám phá xong Khu chữ Â rồi! Giỏi quá!",
+    # Lesson 4: Khu chữ B
+    "Chữ D",
+    "Tuyệt vời! Đúng là chữ B rồi!",
+    "Không sao đâu! Mình thử tìm lại chữ B nhé!",
+    "Đâu là quả bóng tròn lăn trên sân nhỉ?",
+    "Quả bóng",
+    "Gấu bông",
+    "Ô tô",
+    "Hoan hô! Quả bóng tròn đây rồi!",
+    "Chưa phải quả bóng rồi! Bé chọn lại nhé!",
+    "Wow! Con đã khám phá xong Khu chữ B rồi! Giỏi quá!",
+    # Lesson 6: Thế giới con vật
+    "Gâu gâu! Bạn Chó con đang ở đâu nhỉ? Con hãy chạm vào bạn Chó con nhé!",
+    "Con chó",
+    "Con mèo",
+    "Con vịt",
+    "Gâu gâu! Con tìm đúng bạn Chó con rồi!",
+    "Ồ đây là bạn khác rồi! Mình tìm bạn Chó con nhé!",
+    "Meo meo! Bạn Mèo con ở đâu rồi nhỉ?",
+    "Con ếch",
+    "Meo meo! Giỏi quá đi mất!",
+    "Thử lại nha bé! Bạn Mèo con kêu meo meo đó!",
+    "Wow! Con đã khám phá xong Bạn nhỏ trong vườn rồi! Giỏi quá!",
+    # Lesson 7: Khu vườn từ ngữ
+    "Bé ơi! Hãy tìm quả dâu tây đỏ ngọt ngào nào!",
+    "Quả dâu tây",
+    "Quả dưa hấu",
+    "Quả cam",
+    "Ngon tuyệt! Đúng là quả dâu tây rồi!",
+    "Không sao đâu! Quả dâu tây màu đỏ có hạt nhỏ xinh đó!",
+    "Wow! Con đã khám phá xong Trái cây ngọt lành rồi! Giỏi quá!",
+    # Lesson 8: Ngôi nhà dấu thanh
+    "Nghe kỹ nhé: Má! Tiếng Má có dấu sắc đi lên. Con hãy chọn chữ Má nhé!",
+    "Má",
+    "Mà",
+    "Ma",
+    "Tuyệt vời! Tiếng Má có dấu sắc đi lên cao!",
+    "Mình nghe lại một lần nữa rồi chọn chữ Má nha!",
+    "Wow! Con đã khám phá xong Nhà của bé Ma - Má - Mà rồi! Giỏi quá!",
+    # Lesson 9: Góc kể chuyện
+    "Ngày xưa ở khu vườn xanh, bạn Thỏ con bụng đói meo đi tìm món ăn yêu thích. Đố bé Thỏ con đang tìm gì?",
+    "Củ cà rốt",
+    "Khúc xương",
+    "Đúng rồi! Thỏ con thích ăn củ cà rốt giòn tan!",
+    "Thỏ con thích món màu cam dài dài đó bé!",
+    "Wow! Con đã khám phá xong Thỏ con tìm cà rốt rồi! Giỏi quá!",
+]
+
+
+def text_hash(text: str) -> str:
+    return hashlib.sha1(text.strip().encode("utf-8")).hexdigest()[:12]
+
+
+def generate_all():
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+    manifest = {}
+    unique_phrases = list(dict.fromkeys(PHRASES))
+
+    for idx, phrase in enumerate(unique_phrases, 1):
+        h = text_hash(phrase)
+        filename = f"{h}.mp3"
+        filepath = os.path.join(OUTPUT_DIR, filename)
+        manifest[phrase.strip()] = f"/audio/{filename}"
+
+        if os.path.exists(filepath) and os.path.getsize(filepath) > 0:
+            continue
+
+        tts = gTTS(text=phrase, lang="vi", slow=False)
+        tts.save(filepath)
+        print(f"[{idx}/{len(unique_phrases)}] Generated {filename} -> {phrase[:45]}")
+
+    with open(MANIFEST_PATH, "w", encoding="utf-8") as f:
+        json.dump(manifest, f, ensure_ascii=False, indent=2)
+
+    print(f"Done! Saved {len(manifest)} AI audio entries to {MANIFEST_PATH}")
+
+
+if __name__ == "__main__":
+    generate_all()
