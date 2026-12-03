@@ -6,6 +6,8 @@ import {
   BookOpen,
   CheckCircle2,
   Database,
+  ExternalLink,
+  FolderOpen,
   LogOut,
   Plus,
   Settings,
@@ -15,6 +17,7 @@ import {
   Volume2,
   X,
 } from "lucide-react";
+import { LEARNING_RESOURCES } from "@/lib/learningResources";
 import {
   cmsCreateQuestion,
   cmsCreateTopic,
@@ -75,9 +78,12 @@ export function ParentModal({
   const [unlocked, setUnlocked] = useState(false);
   const [gateAnswer, setGateAnswer] = useState("");
   const [gateError, setGateError] = useState(false);
-  const [activeTab, setActiveTab] = useState<"report" | "settings" | "cms">(
-    "report"
-  );
+  const [activeTab, setActiveTab] = useState<
+    "report" | "settings" | "cms" | "resources"
+  >("report");
+  const [resourceFilter, setResourceFilter] = useState<
+    "all" | "math" | "iq" | "vietnamese" | "skills"
+  >("all");
 
   // Profile form state
   const [nameInput, setNameInput] = useState(student.name);
@@ -389,6 +395,18 @@ export function ParentModal({
                   <BookOpen className="w-4 h-4" />
                   CMS Nội dung
                 </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("resources")}
+                  className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm cursor-pointer ${
+                    activeTab === "resources"
+                      ? "bg-sky-500 text-white"
+                      : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                  }`}
+                >
+                  <FolderOpen className="w-4 h-4" />
+                  Kho Học Liệu ({LEARNING_RESOURCES.length})
+                </button>
               </div>
 
               {activeTab === "report" && (
@@ -615,6 +633,64 @@ export function ParentModal({
                         {aiPreviewText}
                       </div>
                     )}
+                  </div>
+                </div>
+              )}
+
+              {activeTab === "resources" && (
+                <div className="space-y-4">
+                  <div className="flex flex-wrap gap-2">
+                    {[
+                      { id: "all", label: "Tất cả" },
+                      { id: "math", label: "Toán & Tư duy" },
+                      { id: "iq", label: "IQ & Logic" },
+                      { id: "vietnamese", label: "Tiếng Việt & Tập viết" },
+                      { id: "skills", label: "Truyện, Thơ & Kỹ năng" },
+                    ].map((f) => (
+                      <button
+                        key={f.id}
+                        type="button"
+                        onClick={() =>
+                          setResourceFilter(
+                            f.id as "all" | "math" | "iq" | "vietnamese" | "skills"
+                          )
+                        }
+                        className={`px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer ${
+                          resourceFilter === f.id
+                            ? "bg-amber-500 text-white"
+                            : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                        }`}
+                      >
+                        {f.label}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
+                    {LEARNING_RESOURCES.filter(
+                      (item) =>
+                        resourceFilter === "all" ||
+                        item.category === resourceFilter
+                    ).map((item) => (
+                      <a
+                        key={item.id}
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-white hover:bg-sky-50 transition-colors no-underline"
+                      >
+                        <div>
+                          <div className="font-bold text-slate-800 text-sm">
+                            {item.title}
+                          </div>
+                          <div className="text-xs text-slate-500">
+                            Độ tuổi: {item.ageRange}
+                          </div>
+                        </div>
+                        <span className="inline-flex items-center gap-1 text-xs font-extrabold text-sky-600 shrink-0 ml-2">
+                          Mở Drive <ExternalLink className="w-3.5 h-3.5" />
+                        </span>
+                      </a>
+                    ))}
                   </div>
                 </div>
               )}
