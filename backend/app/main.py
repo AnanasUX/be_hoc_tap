@@ -276,3 +276,39 @@ def synthesize_tts(text: str, voice: str = ""):
         return Response(content=buf.getvalue(), media_type="audio/mpeg")
     except Exception as exc:
         raise HTTPException(status_code=503, detail=f"TTS không khả dụng: {exc}")
+
+
+@app.post("/api/ai/reply")
+def ai_companion_reply(payload: dict):
+    """Server-side Google Gemini AI companion endpoint (uses GEMINI_API_KEY env)."""
+    import os
+    import random
+
+    name = str(payload.get("studentName") or "Bé Yêu").strip()
+    mode = str(payload.get("mode") or "playful_chat")
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+
+    if api_key:
+        try:
+            from google import genai  # type: ignore
+
+            client = genai.Client(api_key=api_key)
+            prompt = (
+                f"Bạn là Thỏ Mây dễ thương trong app học tiếng Việt cho trẻ mầm non. "
+                f"Hãy nói 1 câu thật ngắn gọn, vui vẻ bằng tiếng Việt với bé {name} (chế độ: {mode})."
+            )
+            resp = client.models.generate_content(
+                model="gemini-2.5-flash",
+                contents=prompt,
+            )
+            if getattr(resp, "text", None):
+                return {"text": resp.text.strip(), "source": "gemini"}
+        except Exception:
+            pass
+
+    fallback = [
+        f"Chào {name}! Hôm nay Thỏ Mây và bé cùng chơi thật vui nhé!",
+        f"{name} ơi, đố bé con gì kêu gâu gâu giữ nhà nào?",
+        f"Giỏi quá đi mất {name} ơi! Cố lên nào!",
+    ]
+    return {"text": random.choice(fallback), "source": "random"}

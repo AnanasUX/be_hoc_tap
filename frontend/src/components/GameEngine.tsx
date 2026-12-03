@@ -6,6 +6,7 @@ import { ArrowLeft, Volume2 } from "lucide-react";
 import { Mascot } from "./Mascot";
 import { RewardScreen } from "./RewardScreen";
 import { audioEngine } from "@/lib/audioEngine";
+import { getRandomCompanionReply } from "@/lib/aiCompanion";
 import { AgeGroupCode, Lesson, MascotState, OptionItem } from "@/lib/types";
 
 interface GameEngineProps {
@@ -110,12 +111,16 @@ export function GameEngine({
     setSelectedId(option.id);
 
     if (option.id === currentQ.correct_option_id) {
-      // Positive Reinforcement!
+      // Positive Reinforcement (mix lesson praise with playful random praise)
+      const praise =
+        Math.random() < 0.45
+          ? getRandomCompanionReply({ mode: "praise", ageGroup: String(ageGroup) })
+          : currentQ.praise_text;
       setIsCorrectLock(true);
       setMascotState("excited");
-      setSpeechBubble(currentQ.praise_text);
+      setSpeechBubble(praise);
       audioEngine.playCorrect();
-      audioEngine.speak(currentQ.praise_text);
+      audioEngine.speak(praise);
 
       setTimeout(() => {
         if (currentIndex + 1 < questions.length) {
@@ -127,11 +132,15 @@ export function GameEngine({
       }, 1700);
     } else {
       // Gentle Encouragement (never a harsh X or penalty!)
+      const encourage =
+        Math.random() < 0.45
+          ? getRandomCompanionReply({ mode: "encourage", ageGroup: String(ageGroup) })
+          : currentQ.encourage_text;
       setWobbleId(option.id);
       setMascotState("encouraging");
-      setSpeechBubble(currentQ.encourage_text);
+      setSpeechBubble(encourage);
       audioEngine.playEncourage();
-      audioEngine.speak(currentQ.encourage_text);
+      audioEngine.speak(encourage);
 
       setTimeout(() => {
         setWobbleId(null);

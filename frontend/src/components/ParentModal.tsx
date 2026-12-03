@@ -29,6 +29,11 @@ import {
 } from "@/lib/api";
 import { audioEngine } from "@/lib/audioEngine";
 import {
+  generateCompanionReply,
+  getSavedGeminiKey,
+  saveGeminiKey,
+} from "@/lib/aiCompanion";
+import {
   AgeGroupCode,
   LearningTopic,
   LessonProgress,
@@ -97,6 +102,8 @@ export function ParentModal({
   const [showTopicForm, setShowTopicForm] = useState(false);
   const [newTopicTitle, setNewTopicTitle] = useState("");
   const [newTopicSub, setNewTopicSub] = useState("");
+  const [geminiKeyInput, setGeminiKeyInput] = useState("");
+  const [aiPreviewText, setAiPreviewText] = useState("");
 
   useEffect(() => {
     if (isOpen) {
@@ -105,6 +112,7 @@ export function ParentModal({
       setAvatarInput(student.avatar);
       setGateAnswer("");
       setGateError(false);
+      setGeminiKeyInput(getSavedGeminiKey());
     }
   }, [isOpen, student]);
 
@@ -542,6 +550,58 @@ export function ParentModal({
                       }
                       className="w-full accent-sky-500 cursor-pointer"
                     />
+                  </div>
+
+                  {/* Google Gemini AI Companion Config (stored locally in browser only) */}
+                  <div className="p-4 rounded-2xl bg-sky-50 border border-sky-200 space-y-3">
+                    <div>
+                      <div className="font-extrabold text-slate-800">
+                        Trợ lý AI Thỏ Mây (Google Gemini API)
+                      </div>
+                      <div className="text-xs text-slate-600">
+                        Tạo lời chào, câu đố và lời khen thông minh rồi đọc thành tiếng. Key chỉ lưu trên trình duyệt của bạn, không đẩy lên GitHub.
+                      </div>
+                    </div>
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <input
+                        type="password"
+                        value={geminiKeyInput}
+                        onChange={(e) => setGeminiKeyInput(e.target.value)}
+                        placeholder="Dán Google Gemini API Key (tùy chọn)..."
+                        className="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          saveGeminiKey(geminiKeyInput);
+                          setAiPreviewText("Đã lưu cấu hình AI trên trình duyệt!");
+                        }}
+                        className="rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs px-4 py-2 cursor-pointer"
+                      >
+                        Lưu Key
+                      </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          saveGeminiKey(geminiKeyInput);
+                          const res = await generateCompanionReply({
+                            mode: "playful_chat",
+                            studentName: student.name,
+                            ageGroup: student.age_group_code,
+                          });
+                          setAiPreviewText(`[${res.source}] ${res.text}`);
+                          audioEngine.speak(res.text);
+                        }}
+                        className="rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs px-4 py-2 cursor-pointer"
+                      >
+                        Thử AI & Đọc
+                      </button>
+                    </div>
+                    {aiPreviewText && (
+                      <div className="text-xs font-bold text-sky-800 bg-white rounded-xl px-3 py-2 border border-sky-200">
+                        {aiPreviewText}
+                      </div>
+                    )}
                   </div>
                 </div>
               )}

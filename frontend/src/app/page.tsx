@@ -23,6 +23,7 @@ import {
   updateStudent,
 } from "@/lib/api";
 import { audioEngine } from "@/lib/audioEngine";
+import { generateCompanionReply } from "@/lib/aiCompanion";
 import {
   DEFAULT_PARENT_SETTINGS,
   DEFAULT_STUDENT,
@@ -93,6 +94,7 @@ export default function HomePage() {
   );
   const [activeLesson, setActiveLesson] = useState<Lesson | null>(null);
   const [mascotState, setMascotState] = useState<MascotState>("idle");
+  const [mascotSpeech, setMascotSpeech] = useState<string>("");
   const [soundOn, setSoundOn] = useState(true);
   const [parentOpen, setParentOpen] = useState(false);
 
@@ -127,13 +129,17 @@ export default function HomePage() {
     setSettings(updated);
   };
 
-  const handleMascotGreet = () => {
+  const handleMascotGreet = async () => {
     audioEngine.playTap();
+    setMascotState("thinking");
+    const reply = await generateCompanionReply({
+      mode: "playful_chat",
+      studentName: student.name,
+      ageGroup: student.age_group_code,
+    });
+    setMascotSpeech(reply.text);
     setMascotState("happy");
-    audioEngine.speak(
-      `Chào ${student.name}! Hôm nay mình cùng khám phá tiếng Việt nhé!`,
-      () => setMascotState("idle")
-    );
+    audioEngine.speak(reply.text, () => setMascotState("idle"));
   };
 
   const handleSelectTopic = (topic: LearningTopic) => {
@@ -327,6 +333,7 @@ export default function HomePage() {
               <Mascot
                 state={mascotState}
                 size="md"
+                speechBubble={mascotSpeech || undefined}
                 onClick={handleMascotGreet}
               />
               <div className="text-center sm:text-left">
@@ -340,6 +347,14 @@ export default function HomePage() {
                 <p className="text-slate-600 font-bold mt-1">
                   Chạm vào một khu vườn bên dưới để bắt đầu khám phá nhé!
                 </p>
+                <button
+                  type="button"
+                  onClick={handleMascotGreet}
+                  className="toy-btn mt-3 inline-flex items-center gap-2 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-800 font-extrabold text-xs sm:text-sm px-4 py-2 border-b-4 border-sky-300 cursor-pointer"
+                >
+                  <Sparkles className="w-4 h-4 text-sky-600" />
+                  Trò chuyện cùng Thỏ Mây
+                </button>
               </div>
             </div>
 
