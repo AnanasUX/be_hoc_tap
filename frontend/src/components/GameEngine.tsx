@@ -152,7 +152,7 @@ export function GameEngine({
   const isBubbleGame = currentQ.activity_type === "bubble_pop";
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-4 sm:py-6 flex flex-col min-h-[85vh]">
+    <div className="max-w-5xl mx-auto px-3 sm:px-5 py-3 sm:py-4 flex flex-col justify-between flex-1 h-full">
       {/* Top Bar */}
       <div className="flex items-center justify-between gap-4 mb-4">
         <button

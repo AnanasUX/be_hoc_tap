@@ -178,10 +178,10 @@ export default function HomePage() {
     progress.some((p) => p.lesson_id === lessonId && p.completed);
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="flex-1 flex flex-col min-h-0">
       {/* Header */}
-      <header className="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b-2 border-amber-100 px-4 py-3">
-        <div className="max-w-5xl mx-auto flex items-center justify-between gap-3">
+      <header className="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b-2 border-amber-100 px-3 sm:px-5 py-2 sm:py-2.5">
+        <div className="max-w-6xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
           {/* Logo */}
           <button
             type="button"
@@ -326,10 +326,10 @@ export default function HomePage() {
             </div>
           </div>
         ) : (
-          /* HOME SCREEN – 5 DISCOVERY ZONES */
-          <div className="max-w-5xl mx-auto px-4 py-6 sm:py-8">
+          /* HOME SCREEN – BALANCED DISCOVERY ZONES */
+          <div className="max-w-6xl mx-auto px-3 sm:px-5 py-3 sm:py-5">
             {/* Mascot Welcome Banner */}
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 bg-white/80 rounded-[2.5rem] p-5 sm:p-6 shadow-md border-4 border-sky-100 mb-8">
+            <div className="flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-3 sm:gap-5 bg-white/85 rounded-[2rem] p-4 sm:p-5 shadow-md border-4 border-sky-100 mb-4 sm:mb-5">
               <Mascot
                 state={mascotState}
                 size="md"
@@ -358,14 +358,23 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* 5 Discovery Zones Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {/* Balanced Responsive Grid: 1 col mobile, 2 cols tablet, 3+2 balanced on PC */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4 sm:gap-5">
               {topics.map((topic, idx) => {
                 const theme =
                   ZONE_THEMES[topic.color_theme] || ZONE_THEMES.sunny;
                 const completedCount = topic.lessons.filter((l) =>
                   isLessonCompleted(l.id)
                 ).length;
+
+                const spanClass =
+                  topics.length === 5
+                    ? idx < 3
+                      ? "lg:col-span-2"
+                      : idx === 3
+                      ? "lg:col-span-3"
+                      : "sm:col-span-2 lg:col-span-3"
+                    : "lg:col-span-2";
 
                 return (
                   <motion.button
@@ -374,9 +383,9 @@ export default function HomePage() {
                     initial={{ opacity: 0, scale: 0.94 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ delay: idx * 0.07 }}
-                    whileHover={{ scale: 1.03 }}
+                    whileHover={{ scale: 1.02 }}
                     onClick={() => handleSelectTopic(topic)}
-                    className={`toy-btn relative flex flex-col items-start justify-between rounded-[2.2rem] p-6 sm:p-7 bg-gradient-to-br ${theme.bg} border-b-[10px] ${theme.border} text-white shadow-xl text-left min-h-[200px] cursor-pointer overflow-hidden`}
+                    className={`toy-btn relative flex flex-col items-start justify-between rounded-[1.8rem] p-4 sm:p-5 bg-gradient-to-br ${theme.bg} border-b-[8px] ${theme.border} text-white shadow-lg text-left min-h-[132px] sm:min-h-[155px] lg:min-h-[168px] cursor-pointer overflow-hidden ${spanClass}`}
                   >
                     <div className="flex items-center justify-between w-full">
                       <span className="text-5xl sm:text-6xl drop-shadow">

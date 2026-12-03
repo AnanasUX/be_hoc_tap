@@ -73,9 +73,9 @@ export function ViewportStage({ children }: ViewportStageProps) {
   };
 
   return (
-    <div className="min-h-screen w-full flex flex-col items-center justify-center bg-gradient-to-b from-[#E8F7FF] via-[#FFFDF5] to-[#F2FBE8] p-0 sm:p-2 md:p-3 overflow-x-hidden">
-      {/* 16:9 Responsive Stage Container */}
-      <div className="relative w-full max-w-[1440px] min-h-screen sm:min-h-0 sm:aspect-video sm:max-h-[calc(100vh-1rem)] bg-white/45 sm:rounded-[2rem] sm:shadow-xl sm:border-2 sm:border-white/80 overflow-y-auto overflow-x-hidden flex flex-col">
+    <div className="min-h-[100dvh] w-full flex flex-col items-center justify-center bg-gradient-to-b from-[#E8F7FF] via-[#FFFDF5] to-[#F2FBE8] p-0 sm:p-2 overflow-hidden">
+      {/* 16:9 Responsive Stage Container (fits Mobile, Tablet & PC cleanly) */}
+      <div className="relative w-full max-w-[1440px] h-[100dvh] sm:h-[min(calc(100dvh-1rem),calc(100vw*9/16))] sm:max-h-[810px] bg-white/50 sm:rounded-[2rem] sm:shadow-xl sm:border-2 sm:border-white/80 overflow-y-auto overflow-x-hidden flex flex-col">
         {children}
 
         {/* Floating Fullscreen Toggle (bottom-right) */}
