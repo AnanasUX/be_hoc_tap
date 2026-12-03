@@ -182,7 +182,7 @@ export default function HomePage() {
     <div className="d-flex flex-column flex-grow-1 overflow-hidden">
       {/* Design System Header */}
       <header className="ds-header">
-        <div className="container-fluid px-1 px-md-2 d-flex align-items-center justify-content-between gap-2">
+        <div className="container-fluid px-1 px-md-2 d-flex flex-nowrap align-items-center justify-content-between gap-2">
           {/* Logo */}
           <button
             type="button"
@@ -197,10 +197,10 @@ export default function HomePage() {
               🌈
             </span>
             <div>
-              <h1 className="m-0 text-base sm:text-xl font-black tracking-tight text-[#2B2D42] leading-none">
+              <h1 className="m-0 text-sm sm:text-xl font-black tracking-tight text-[#2B2D42] leading-none whitespace-nowrap">
                 BÉ VUI HỌC
               </h1>
-              <span className="text-[11px] font-bold text-amber-600 d-none d-sm-inline">
+              <span className="text-[11px] font-bold text-amber-600 d-none d-md-inline">
                 Thế giới khám phá tiếng Việt
               </span>
             </div>
@@ -293,11 +293,11 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="row g-3 flex-grow-1 align-content-start">
+            <div className="row g-2 g-md-3 flex-grow-1 align-content-start">
               {selectedTopic.lessons.map((lesson, idx) => {
                 const completed = isLessonCompleted(lesson.id);
                 return (
-                  <div key={lesson.id} className="col-6 col-md-4 col-lg-3 d-flex">
+                  <div key={lesson.id} className="col-6 col-sm-3 d-flex">
                     <motion.button
                       type="button"
                       initial={{ opacity: 0, y: 12 }}

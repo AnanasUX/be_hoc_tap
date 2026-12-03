@@ -311,40 +311,43 @@ export function ParentModal({
           {!unlocked ? (
             <form
               onSubmit={handleGateSubmit}
-              className="flex flex-col items-center text-center py-2 sm:py-3 max-w-sm mx-auto"
+              className="flex flex-col items-center text-center py-1 sm:py-2 max-w-md mx-auto"
             >
-              <div className="w-12 h-12 rounded-2xl bg-sky-100 flex items-center justify-center text-2xl mb-2">
-                🔒
+              <div className="flex items-center gap-2 mb-1">
+                <span className="w-9 h-9 rounded-xl bg-sky-100 flex items-center justify-center text-xl">
+                  🔒
+                </span>
+                <h3 className="text-base sm:text-xl font-extrabold text-slate-800 m-0">
+                  Xác nhận dành cho Ba Mẹ
+                </h3>
               </div>
-              <h3 className="text-lg sm:text-xl font-extrabold text-slate-800 m-0">
-                Xác nhận dành cho Ba Mẹ
-              </h3>
-              <p className="text-slate-600 mt-1 text-xs sm:text-sm mb-0">
-                Để bảo vệ bé khỏi các cài đặt phức tạp, ba mẹ vui lòng trả lời
-                phép tính nhỏ:
+              <p className="text-slate-600 mt-0.5 text-xs sm:text-sm mb-2">
+                Ba mẹ vui lòng trả lời phép tính nhỏ để mở khóa:
               </p>
-              <div className="text-2xl sm:text-3xl font-black text-sky-600 my-3 bg-sky-50 px-6 py-2 rounded-2xl border border-sky-200">
-                4 + 5 = ?
+              <div className="flex flex-col sm:flex-row items-center gap-2 w-full">
+                <div className="text-xl sm:text-2xl font-black text-sky-600 bg-sky-50 px-5 py-2 rounded-2xl border border-sky-200 shrink-0">
+                  4 + 5 = ?
+                </div>
+                <input
+                  type="number"
+                  value={gateAnswer}
+                  onChange={(e) => setGateAnswer(e.target.value)}
+                  placeholder="Nhập kết quả..."
+                  className="w-full text-center text-lg sm:text-xl font-bold rounded-2xl border-2 border-slate-300 px-3 py-2 focus:border-sky-500 focus:outline-none"
+                  autoFocus
+                />
+                <button
+                  type="submit"
+                  className="w-full sm:w-auto shrink-0 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-base px-5 py-2.5 border-0 cursor-pointer"
+                >
+                  Mở khóa
+                </button>
               </div>
-              <input
-                type="number"
-                value={gateAnswer}
-                onChange={(e) => setGateAnswer(e.target.value)}
-                placeholder="Nhập kết quả..."
-                className="w-full text-center text-xl font-bold rounded-2xl border-2 border-slate-300 px-4 py-2.5 focus:border-sky-500 focus:outline-none"
-                autoFocus
-              />
               {gateError && (
                 <p className="text-rose-500 text-sm font-bold mt-2 mb-0">
                   Chưa đúng rồi, ba mẹ thử lại nhé!
                 </p>
               )}
-              <button
-                type="submit"
-                className="mt-3 w-full rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-base sm:text-lg py-2.5 border-0 cursor-pointer"
-              >
-                Mở khóa
-              </button>
             </form>
           ) : (
             <div>

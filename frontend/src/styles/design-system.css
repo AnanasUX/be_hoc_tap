@@ -71,10 +71,11 @@
     max(0.35rem, env(safe-area-inset-left));
 }
 
-/* Main Stage Shell: 16:9 on Desktop, Full Landscape on Mobile/Tablet */
+/* Main Stage Shell: Fit-to-Screen 3-Row Grid Engine (Header / Main / Optional Footer) */
 .ds-stage-shell {
   width: 100%;
   max-width: 1360px;
+  height: 100vh;
   height: calc(100dvh - max(0.7rem, env(safe-area-inset-top) + env(safe-area-inset-bottom)));
   min-width: 0;
   min-height: 0;
@@ -83,8 +84,8 @@
   border: 2px solid rgba(255, 255, 255, 0.92);
   border-radius: var(--ds-radius-lg);
   box-shadow: var(--ds-shadow-card);
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
   overflow: hidden;
 }
 
