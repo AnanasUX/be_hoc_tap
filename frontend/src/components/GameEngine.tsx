@@ -152,9 +152,9 @@ export function GameEngine({
   const isBubbleGame = currentQ.activity_type === "bubble_pop";
 
   return (
-    <div className="max-w-5xl mx-auto px-3 sm:px-5 py-3 sm:py-4 flex flex-col justify-between flex-1 h-full">
+    <div className="w-full max-w-5xl mx-auto px-3 sm:px-5 py-2 sm:py-3 flex flex-col justify-between flex-1 min-h-0 overflow-hidden">
       {/* Top Bar */}
-      <div className="flex items-center justify-between gap-4 mb-4">
+      <div className="shrink-0 flex items-center justify-between gap-3 mb-1">
         <button
           type="button"
           onClick={() => {
@@ -205,18 +205,14 @@ export function GameEngine({
         </button>
       </div>
 
-      {/* Mascot + Prompt */}
-      <div className="flex flex-col items-center justify-center my-2">
+      {/* Mascot + Center Target Audio Row */}
+      <div className="shrink-0 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-5 my-1">
         <Mascot
           state={mascotState}
-          size="md"
+          size="sm"
           speechBubble={speechBubble}
           onClick={handleReplayAudio}
         />
-      </div>
-
-      {/* Center Target / Sample Audio Card */}
-      <div className="flex justify-center my-3">
         <motion.button
           type="button"
           whileHover={{ scale: 1.03 }}
@@ -227,19 +223,19 @@ export function GameEngine({
               currentQ.sample_audio_text || currentQ.prompt_audio_text
             );
           }}
-          className="toy-btn inline-flex items-center gap-4 rounded-[2rem] bg-white px-8 py-4 shadow-md border-4 border-sky-200 cursor-pointer"
+          className="toy-btn inline-flex items-center gap-3 rounded-3xl bg-white px-5 sm:px-7 py-2.5 sm:py-3.5 shadow-md border-4 border-sky-200 cursor-pointer"
         >
-          <span className="flex items-center justify-center w-12 h-12 rounded-full bg-sky-400 text-white shadow-inner">
-            <Volume2 className="w-7 h-7" />
+          <span className="flex items-center justify-center w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-sky-400 text-white shadow-inner">
+            <Volume2 className="w-5 h-5 sm:w-6 sm:h-6" />
           </span>
-          <span className="text-3xl sm:text-5xl font-black text-[#2B2D42] tracking-wide">
+          <span className="text-2xl sm:text-4xl font-black text-[#2B2D42] tracking-wide">
             {currentQ.target_display || currentQ.prompt_text}
           </span>
         </motion.button>
       </div>
 
       {/* Options Grid */}
-      <div className="flex-1 flex items-center justify-center py-4">
+      <div className="flex-1 min-h-0 flex items-center justify-center py-1 sm:py-2">
         <AnimatePresence mode="wait">
           <motion.div
             key={currentQ.id}
@@ -286,9 +282,9 @@ export function GameEngine({
                   }
                   className={`toy-btn relative flex flex-col items-center justify-center ${
                     isBubbleGame
-                      ? "rounded-full aspect-square max-w-[200px] mx-auto w-full"
-                      : "rounded-[2rem] min-h-[150px] sm:min-h-[185px]"
-                  } p-6 border-4 border-b-[10px] shadow-xl cursor-pointer ${colorClass} ${
+                      ? "rounded-full aspect-square max-w-[140px] sm:max-w-[175px] mx-auto w-full"
+                      : "rounded-[1.8rem] min-h-[105px] sm:min-h-[145px]"
+                  } p-3 sm:p-5 border-4 border-b-[8px] shadow-xl cursor-pointer ${colorClass} ${
                     isSelectedCorrect
                       ? "ring-8 ring-emerald-300 border-emerald-500"
                       : ""

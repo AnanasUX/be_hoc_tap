@@ -28,7 +28,7 @@ export function RewardScreen({
   }, [lesson.title]);
 
   return (
-    <div className="relative flex flex-col items-center justify-center min-h-[78vh] px-4 py-8 overflow-hidden">
+    <div className="relative flex flex-col items-center justify-center flex-1 min-h-0 px-4 py-2 overflow-hidden">
       {/* Floating Confetti */}
       {CONFETTI_ITEMS.map((item, idx) => (
         <motion.div
@@ -62,9 +62,9 @@ export function RewardScreen({
         initial={{ scale: 0.8, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ type: "spring", bounce: 0.5 }}
-        className="relative z-10 flex flex-col items-center bg-white/95 rounded-[2.5rem] p-6 sm:p-10 shadow-2xl border-4 border-amber-300 max-w-lg w-full text-center"
+        className="relative z-10 flex flex-col items-center bg-white/95 rounded-[2rem] p-5 sm:p-7 shadow-2xl border-4 border-amber-300 max-w-lg w-full text-center"
       >
-        <Mascot state="celebrating" size="lg" />
+        <Mascot state="celebrating" size="md" />
 
         {/* Stars Earned */}
         <div className="flex items-center justify-center gap-3 mt-4 mb-2">

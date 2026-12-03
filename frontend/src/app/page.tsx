@@ -178,9 +178,9 @@ export default function HomePage() {
     progress.some((p) => p.lesson_id === lessonId && p.completed);
 
   return (
-    <div className="flex-1 flex flex-col min-h-0">
+    <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
       {/* Header */}
-      <header className="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b-2 border-amber-100 px-3 sm:px-5 py-2 sm:py-2.5">
+      <header className="shrink-0 z-30 bg-white/85 backdrop-blur-md border-b-2 border-amber-100 px-3 sm:px-5 py-1.5 sm:py-2">
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
           {/* Logo */}
           <button
@@ -255,7 +255,7 @@ export default function HomePage() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1">
+      <main className="flex-1 min-h-0 flex flex-col overflow-hidden">
         {activeLesson ? (
           <GameEngine
             lesson={activeLesson}
@@ -266,30 +266,30 @@ export default function HomePage() {
           />
         ) : selectedTopic ? (
           /* LEARNING WORLD MAP FOR SELECTED TOPIC */
-          <div className="max-w-4xl mx-auto px-4 py-6 sm:py-8">
-            <div className="flex items-center gap-4 mb-6">
+          <div className="w-full max-w-5xl mx-auto px-3 sm:px-5 py-2 sm:py-4 flex-1 min-h-0 flex flex-col">
+            <div className="flex items-center gap-3 sm:gap-4 mb-3 shrink-0">
               <button
                 type="button"
                 onClick={() => {
                   audioEngine.playTap();
                   setSelectedTopic(null);
                 }}
-                className="toy-btn flex items-center gap-2 rounded-2xl bg-white px-5 py-3 font-black text-lg border-2 border-slate-200 border-b-[5px] shadow-sm cursor-pointer"
+                className="toy-btn flex items-center gap-2 rounded-2xl bg-white px-4 py-2 font-black text-base border-2 border-slate-200 border-b-[4px] shadow-sm cursor-pointer"
               >
-                <ArrowLeft className="w-6 h-6 text-sky-500" />
+                <ArrowLeft className="w-5 h-5 text-sky-500" />
                 Trang chủ
               </button>
               <div>
-                <h2 className="text-2xl sm:text-3xl font-black text-[#2B2D42]">
+                <h2 className="text-xl sm:text-2xl font-black text-[#2B2D42] leading-tight">
                   {selectedTopic.title}
                 </h2>
-                <p className="text-sm sm:text-base font-bold text-slate-600">
+                <p className="text-xs sm:text-sm font-bold text-slate-600">
                   {selectedTopic.subtitle}
                 </p>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
+            <div className="flex-1 min-h-0 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 auto-rows-fr">
               {selectedTopic.lessons.map((lesson, idx) => {
                 const completed = isLessonCompleted(lesson.id);
                 return (
@@ -301,23 +301,23 @@ export default function HomePage() {
                     transition={{ delay: idx * 0.06 }}
                     whileHover={{ scale: 1.03 }}
                     onClick={() => handleStartLesson(lesson)}
-                    className={`toy-btn relative flex flex-col items-center justify-center rounded-[2rem] p-6 bg-white border-4 border-b-[10px] shadow-xl cursor-pointer ${
+                    className={`toy-btn relative flex flex-col items-center justify-center rounded-[1.8rem] p-3 sm:p-5 bg-white border-4 border-b-[8px] shadow-lg cursor-pointer h-full min-h-0 ${
                       completed
                         ? "border-emerald-400 bg-emerald-50/40"
                         : "border-amber-300"
                     }`}
                   >
                     {completed && (
-                      <div className="absolute top-3 right-3 flex items-center gap-1 bg-emerald-500 text-white text-xs font-black px-2.5 py-1 rounded-full">
-                        <CheckCircle2 className="w-4 h-4" />
+                      <div className="absolute top-2.5 right-2.5 flex items-center gap-1 bg-emerald-500 text-white text-xs font-black px-2 py-0.5 rounded-full">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
                         Xong
                       </div>
                     )}
-                    <span className="text-6xl mb-3">{lesson.icon_emoji}</span>
-                    <span className="text-2xl font-black text-[#2B2D42]">
+                    <span className="text-4xl sm:text-5xl mb-2">{lesson.icon_emoji}</span>
+                    <span className="text-lg sm:text-xl font-black text-[#2B2D42]">
                       {lesson.title}
                     </span>
-                    <span className="mt-2 inline-block rounded-full bg-amber-100 text-amber-800 font-extrabold text-sm px-4 py-1">
+                    <span className="mt-1.5 inline-block rounded-full bg-amber-100 text-amber-800 font-extrabold text-xs px-3 py-0.5">
                       {lesson.badge_label}
                     </span>
                   </motion.button>
@@ -326,40 +326,43 @@ export default function HomePage() {
             </div>
           </div>
         ) : (
-          /* HOME SCREEN – BALANCED DISCOVERY ZONES */
-          <div className="max-w-6xl mx-auto px-3 sm:px-5 py-3 sm:py-5">
-            {/* Mascot Welcome Banner */}
-            <div className="flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-3 sm:gap-5 bg-white/85 rounded-[2rem] p-4 sm:p-5 shadow-md border-4 border-sky-100 mb-4 sm:mb-5">
-              <Mascot
-                state={mascotState}
-                size="md"
-                speechBubble={mascotSpeech || undefined}
-                onClick={handleMascotGreet}
-              />
-              <div className="text-center sm:text-left">
-                <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 text-amber-800 font-extrabold text-xs px-3 py-1 mb-2">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  Chế độ {student.age_group_code} tuổi
-                </div>
-                <h2 className="text-2xl sm:text-3xl font-black text-[#2B2D42]">
-                  Chào {student.name}! Hôm nay mình chơi gì nhỉ?
-                </h2>
-                <p className="text-slate-600 font-bold mt-1">
-                  Chạm vào một khu vườn bên dưới để bắt đầu khám phá nhé!
-                </p>
-                <button
-                  type="button"
+          /* HOME SCREEN – SINGLE-SCREEN BALANCED DISCOVERY ZONES */
+          <div className="w-full max-w-6xl mx-auto px-3 sm:px-5 py-2 sm:py-3 flex-1 min-h-0 flex flex-col">
+            {/* Compact Mascot Welcome Banner */}
+            <div className="shrink-0 flex flex-row items-center justify-between gap-3 sm:gap-4 bg-white/85 rounded-2xl sm:rounded-3xl p-2.5 sm:p-3.5 shadow-sm border-2 border-sky-100 mb-2.5 sm:mb-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <Mascot
+                  state={mascotState}
+                  size="sm"
+                  speechBubble={mascotSpeech || undefined}
                   onClick={handleMascotGreet}
-                  className="toy-btn mt-3 inline-flex items-center gap-2 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-800 font-extrabold text-xs sm:text-sm px-4 py-2 border-b-4 border-sky-300 cursor-pointer"
-                >
-                  <Sparkles className="w-4 h-4 text-sky-600" />
-                  Trò chuyện cùng Thỏ Mây
-                </button>
+                />
+                <div className="min-w-0">
+                  <div className="inline-flex items-center gap-1 rounded-full bg-amber-100 text-amber-800 font-extrabold text-[11px] px-2.5 py-0.5 mb-0.5">
+                    <Sparkles className="w-3 h-3" />
+                    Chế độ {student.age_group_code} tuổi
+                  </div>
+                  <h2 className="text-base sm:text-xl lg:text-2xl font-black text-[#2B2D42] truncate">
+                    Chào {student.name}! Hôm nay mình chơi gì nhỉ?
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-600 font-bold hidden sm:block">
+                    Chạm vào một khu vườn bên dưới để bắt đầu khám phá nhé!
+                  </p>
+                </div>
               </div>
+              <button
+                type="button"
+                onClick={handleMascotGreet}
+                className="toy-btn shrink-0 inline-flex items-center gap-1.5 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-800 font-extrabold text-xs sm:text-sm px-3 sm:px-4 py-2 border-b-4 border-sky-300 cursor-pointer"
+              >
+                <Sparkles className="w-4 h-4 text-sky-600" />
+                <span className="hidden sm:inline">Trò chuyện cùng Thỏ Mây</span>
+                <span className="sm:hidden">Trò chuyện</span>
+              </button>
             </div>
 
-            {/* Balanced Responsive Grid: 1 col mobile, 2 cols tablet, 3+2 balanced on PC */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4 sm:gap-5">
+            {/* Single-Screen Balanced Grid: 2 cols mobile, 3+2 balanced on tablet & PC */}
+            <div className="flex-1 min-h-0 grid grid-cols-2 sm:grid-cols-6 sm:grid-rows-2 gap-2.5 sm:gap-4">
               {topics.map((topic, idx) => {
                 const theme =
                   ZONE_THEMES[topic.color_theme] || ZONE_THEMES.sunny;
@@ -370,11 +373,11 @@ export default function HomePage() {
                 const spanClass =
                   topics.length === 5
                     ? idx < 3
-                      ? "lg:col-span-2"
+                      ? "sm:col-span-2"
                       : idx === 3
-                      ? "lg:col-span-3"
-                      : "sm:col-span-2 lg:col-span-3"
-                    : "lg:col-span-2";
+                      ? "sm:col-span-3"
+                      : "col-span-2 sm:col-span-3"
+                    : "sm:col-span-2";
 
                 return (
                   <motion.button
@@ -382,27 +385,27 @@ export default function HomePage() {
                     type="button"
                     initial={{ opacity: 0, scale: 0.94 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: idx * 0.07 }}
+                    transition={{ delay: idx * 0.05 }}
                     whileHover={{ scale: 1.02 }}
                     onClick={() => handleSelectTopic(topic)}
-                    className={`toy-btn relative flex flex-col items-start justify-between rounded-[1.8rem] p-4 sm:p-5 bg-gradient-to-br ${theme.bg} border-b-[8px] ${theme.border} text-white shadow-lg text-left min-h-[132px] sm:min-h-[155px] lg:min-h-[168px] cursor-pointer overflow-hidden ${spanClass}`}
+                    className={`toy-btn relative flex flex-col items-start justify-between rounded-2xl sm:rounded-[1.8rem] p-3 sm:p-4 lg:p-5 bg-gradient-to-br ${theme.bg} border-b-[6px] sm:border-b-[8px] ${theme.border} text-white shadow-lg text-left h-full min-h-0 cursor-pointer overflow-hidden ${spanClass}`}
                   >
                     <div className="flex items-center justify-between w-full">
-                      <span className="text-5xl sm:text-6xl drop-shadow">
+                      <span className="text-3xl sm:text-4xl lg:text-5xl drop-shadow">
                         {theme.emoji}
                       </span>
                       <span
-                        className={`rounded-full px-3 py-1 text-xs font-black ${theme.badge}`}
+                        className={`rounded-full px-2.5 py-0.5 text-[11px] sm:text-xs font-black ${theme.badge}`}
                       >
                         {completedCount}/{topic.lessons.length} bài
                       </span>
                     </div>
 
-                    <div className="mt-4">
-                      <h3 className="text-2xl sm:text-3xl font-black drop-shadow-sm">
+                    <div className="mt-1 sm:mt-2">
+                      <h3 className="text-base sm:text-xl lg:text-2xl font-black drop-shadow-sm leading-tight">
                         {topic.title}
                       </h3>
-                      <p className="text-sm sm:text-base font-bold text-white/95 mt-1">
+                      <p className="text-xs sm:text-sm font-bold text-white/95 mt-0.5 line-clamp-2">
                         {topic.subtitle}
                       </p>
                     </div>
