@@ -26,11 +26,20 @@ export function GameEngine({
   onPlayNextLesson,
 }: GameEngineProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [showIntro, setShowIntro] = useState(true);
   const [mascotState, setMascotState] = useState<MascotState>("idle");
   const [speechBubble, setSpeechBubble] = useState<string>("");
   const [isCorrectLock, setIsCorrectLock] = useState(false);
   const [wobbleId, setWobbleId] = useState<string | null>(null);
   const [finished, setFinished] = useState(false);
+
+  useEffect(() => {
+    setCurrentIndex(0);
+    setShowIntro(true);
+    setFinished(false);
+    setIsCorrectLock(false);
+    setWobbleId(null);
+  }, [lesson.id]);
 
   const questions = lesson.questions;
   const currentQ = questions[currentIndex];
@@ -50,7 +59,7 @@ export function GameEngine({
   }, [currentQ, ageGroup]);
 
   useEffect(() => {
-    if (!currentQ || finished) return;
+    if (!currentQ || finished || showIntro) return;
     setIsCorrectLock(false);
     setWobbleId(null);
     setMascotState("happy");
@@ -62,7 +71,7 @@ export function GameEngine({
     }, 250);
 
     return () => clearTimeout(timer);
-  }, [currentIndex, currentQ, finished]);
+  }, [currentIndex, currentQ, finished, showIntro]);
 
   if (!questions || questions.length === 0) {
     return (
@@ -91,6 +100,75 @@ export function GameEngine({
         onPlayNext={onPlayNextLesson}
         onGoHome={onExit}
       />
+    );
+  }
+
+  if (showIntro) {
+    return (
+      <div className="container-fluid px-3 px-md-4 py-2 d-flex flex-column justify-content-between flex-grow-1 min-h-0 gap-2">
+        <div className="d-flex align-items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              audioEngine.playTap();
+              onExit();
+            }}
+            aria-label="Quay lại"
+            className="bvh-btn-surface d-flex align-items-center justify-content-center shrink-0"
+            style={{ width: "42px", height: "42px", fontSize: "16px" }}
+          >
+            ←
+          </button>
+          <span className="font-black" style={{ color: "var(--bvh-text)", fontSize: "18px" }}>
+            {lesson.title}
+          </span>
+        </div>
+
+        <div
+          className="flex-grow-1 min-h-0 d-flex align-items-center p-3 p-md-4 gap-3"
+          style={{ background: "var(--bvh-leaf)", borderRadius: "22px" }}
+        >
+          <div className="flex-grow-1 d-flex flex-column justify-content-center gap-2">
+            <span className="font-extrabold uppercase" style={{ fontSize: "12px", color: "var(--bvh-primary)" }}>
+              ✦ NHIỆM VỤ · {questions.length} CÂU HỎI
+            </span>
+            <h2 className="m-0 font-black" style={{ color: "var(--bvh-text)", fontSize: "clamp(1.4rem, 3vw, 2.2rem)" }}>
+              {lesson.title}
+            </h2>
+            <p className="m-0 font-bold" style={{ color: "var(--bvh-muted)", fontSize: "clamp(0.9rem, 1.4vw, 1.05rem)" }}>
+              {questions[0]?.prompt_text || "Nghe thật kỹ, nhìn hình và chạm vào đáp án đúng cùng Thỏ Mây nhé!"}
+            </p>
+            <div className="mt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  audioEngine.playTap();
+                  setShowIntro(false);
+                }}
+                className="bvh-btn-teal px-4 py-2 text-sm sm:text-base"
+              >
+                Bắt đầu →
+              </button>
+            </div>
+          </div>
+
+          <div
+            className="d-none d-sm-flex flex-column align-items-center justify-content-center gap-2 p-3 h-100 shrink-0"
+            style={{ background: "#ffffff", borderRadius: "18px", width: "clamp(160px, 24vw, 238px)" }}
+          >
+            <motion.img
+              src={`${BASE_PATH}/figma/tho-may-avatar.svg`}
+              alt="Thỏ Mây"
+              animate={{ y: [0, -6, 0] }}
+              transition={{ repeat: Infinity, duration: 2.2, ease: "easeInOut" }}
+              style={{ width: "clamp(72px, 10vw, 108px)", height: "clamp(72px, 10vw, 108px)" }}
+            />
+            <span className="font-black" style={{ color: "var(--bvh-primary)", fontSize: "clamp(1.3rem, 2.4vw, 1.9rem)" }}>
+              {lesson.badge_label}
+            </span>
+          </div>
+        </div>
+      </div>
     );
   }
 
@@ -283,8 +361,20 @@ export function GameEngine({
 
           {/* Right Answer Options */}
           <div className="col-12 col-sm-8 d-flex flex-column justify-content-center gap-1.5">
-            <div className="d-none d-sm-inline-flex align-self-start px-2.5 py-0.5 rounded-lg bg-white font-bold text-[11px]" style={{ color: "var(--bvh-primary)" }}>
-              CHẠM VÀO ĐÁP ÁN ĐÚNG
+            <div className="d-flex align-items-center justify-content-between gap-2">
+              <div className="d-none d-sm-inline-flex px-2.5 py-0.5 rounded-lg bg-white font-bold text-[11px]" style={{ color: "var(--bvh-primary)" }}>
+                {isBubbleGame ? "CHẠM ĐỂ BẮT BONG BÓNG" : "CHẠM VÀO ĐÁP ÁN ĐÚNG"}
+              </div>
+              {isCorrectLock && (
+                <motion.div
+                  initial={{ scale: 0.7, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  className="px-3 py-0.5 rounded-full font-black text-xs"
+                  style={{ background: "#ffda69", color: "#183d33", boxShadow: "0 2px 6px rgba(0,0,0,0.1)" }}
+                >
+                  ★ Đúng rồi! +1 sao
+                </motion.div>
+              )}
             </div>
 
             <AnimatePresence mode="wait">
@@ -333,7 +423,19 @@ export function GameEngine({
                           isBubbleGame ? "rounded-circle mx-auto" : ""
                         }`}
                         style={{
-                          ...(isBubbleGame ? { maxWidth: "145px" } : {}),
+                          ...(isBubbleGame
+                            ? {
+                                maxWidth: "145px",
+                                background: [
+                                  "radial-gradient(circle at 30% 30%, #ffffff 0%, #dff2fc 65%, #bae6fd 100%)",
+                                  "radial-gradient(circle at 30% 30%, #ffffff 0%, #eae2fa 65%, #d9cef7 100%)",
+                                  "radial-gradient(circle at 30% 30%, #ffffff 0%, #ffe3d3 65%, #fbd1b9 100%)",
+                                  "radial-gradient(circle at 30% 30%, #ffffff 0%, #fff2cc 65%, #ffda69 100%)",
+                                ][idx % 4],
+                                border: "2px solid rgba(255,255,255,0.9)",
+                                boxShadow: "0 8px 18px rgba(40, 85, 126, 0.14)",
+                              }
+                            : {}),
                           ...(isSelectedCorrect
                             ? {
                                 background: "var(--bvh-leaf)",

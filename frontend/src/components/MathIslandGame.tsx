@@ -19,6 +19,19 @@ export default function MathIslandGame({ onBack, onAwardStars }: MathIslandGameP
   const [hintText, setHintText] = useState<string>("");
   const [wrongMsg, setWrongMsg] = useState<string>("");
   const [starsClaimed, setStarsClaimed] = useState<boolean>(false);
+  const [seed, setSeed] = useState<number>(0);
+
+  // Dynamic round configs so replaying feels fresh!
+  const shellTarget = 3 + (seed % 3); // 3, 4, or 5 shells
+  const shellChoices = [shellTarget - 1, shellTarget, shellTarget + 1];
+  const leftStarfish = seed % 2 === 0 ? 2 : 5;
+  const rightStarfish = seed % 2 === 0 ? 4 : 3;
+  const heavierSide: "left" | "right" = leftStarfish > rightStarfish ? "left" : "right";
+  const patternAnswer: "shell" | "starfish" = seed % 2 === 0 ? "starfish" : "shell";
+  const patternItems: ("shell" | "starfish")[] =
+    seed % 2 === 0
+      ? ["shell", "starfish", "shell", "starfish", "shell"]
+      : ["starfish", "shell", "starfish", "shell", "starfish"];
 
   const mathResources = getResourcesForWorld("dao-toan-hoc").slice(0, 3);
 
@@ -48,47 +61,45 @@ export default function MathIslandGame({ onBack, onAwardStars }: MathIslandGameP
   };
 
   const handleCountAnswer = (num: number) => {
-    if (countedShells.length < 3) {
-      setWrongMsg("Bé hãy chạm đủ vào 3 vỏ sò trước nhé!");
+    if (countedShells.length < shellTarget) {
+      setWrongMsg(`Bé hãy chạm đủ vào ${shellTarget} vỏ sò trước nhé!`);
       audioEngine.playEncourage();
       audioEngine.speak("Bé hãy chạm đủ vào từng vỏ sò trước rồi chọn số nhé!");
       return;
     }
-    if (num === 3) {
+    if (num === shellTarget) {
       audioEngine.playCorrect();
       setHintText("");
       setWrongMsg("");
       setStage("m03_compare");
     } else {
       audioEngine.playEncourage();
-      setWrongMsg("Chưa đúng rồi, mình đếm lại 3 vỏ sò nha!");
+      setWrongMsg(`Chưa đúng rồi, mình đếm lại ${shellTarget} vỏ sò nha!`);
     }
   };
 
   const handleCompareAnswer = (side: "left" | "right") => {
-    // Left basket has 2 starfish, Right basket has 4 starfish
-    if (side === "right") {
+    if (side === heavierSide) {
       audioEngine.playCorrect();
       setHintText("");
       setWrongMsg("");
       setStage("m04_pattern");
     } else {
       audioEngine.playEncourage();
-      setWrongMsg("Giỏ bên trái có 2 sao biển thôi, bé nhìn giỏ nhiều hơn nhé!");
+      setWrongMsg("Chưa phải giỏ nhiều hơn rồi, bé nhìn kỹ lại nhé!");
       audioEngine.speak("Bé thử đếm số sao biển ở mỗi giỏ xem bên nào nhiều hơn nha!");
     }
   };
 
   const handlePatternAnswer = (choice: "shell" | "starfish") => {
-    // Pattern: shell, starfish, shell, starfish, shell, [?] -> starfish
-    if (choice === "starfish") {
+    if (choice === patternAnswer) {
       audioEngine.playCorrect();
       setHintText("");
       setWrongMsg("");
       setStage("m05_treasure");
     } else {
       audioEngine.playEncourage();
-      setWrongMsg("Nhìn lại nhé: Vỏ sò → Sao biển → Vỏ sò → Sao biển → Vỏ sò → ?");
+      setWrongMsg("Nhìn kỹ quy luật xen kẽ rồi chọn hình tiếp theo nhé!");
       audioEngine.speak("Bé nhìn kỹ lại thứ tự: vỏ sò, sao biển, vỏ sò, rồi đến gì nhỉ?");
     }
   };
@@ -115,6 +126,7 @@ export default function MathIslandGame({ onBack, onAwardStars }: MathIslandGameP
     setHintText("");
     setWrongMsg("");
     setStarsClaimed(false);
+    setSeed((s) => s + 1);
     setStage("m02_count");
   };
 
@@ -364,7 +376,7 @@ export default function MathIslandGame({ onBack, onAwardStars }: MathIslandGameP
               }}
             >
               <span style={{ fontSize: "24px", fontWeight: 800, color: "#6336bf" }}>{countedShells.length}</span>
-              <span style={{ fontSize: "13px", fontWeight: 700, color: "#25183d" }}>đã đếm / 3</span>
+              <span style={{ fontSize: "13px", fontWeight: 700, color: "#25183d" }}>đã đếm / {shellTarget}</span>
             </div>
             {(hintText || wrongMsg) && (
               <p style={{ margin: 0, fontSize: "12px", fontWeight: 700, color: wrongMsg ? "#c0392b" : "#175e4c" }}>
@@ -384,12 +396,13 @@ export default function MathIslandGame({ onBack, onAwardStars }: MathIslandGameP
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                gap: "20px",
+                gap: "14px",
+                flexWrap: "wrap",
                 padding: "10px",
                 boxShadow: "0 3px 9px rgba(83,49,120,0.08)",
               }}
             >
-              {[0, 1, 2].map((idx) => {
+              {Array.from({ length: shellTarget }, (_, idx) => idx).map((idx) => {
                 const isCounted = countedShells.includes(idx);
                 return (
                   <button
@@ -412,7 +425,7 @@ export default function MathIslandGame({ onBack, onAwardStars }: MathIslandGameP
                     <img
                       src={`${BASE_PATH}/figma/vo-so.png`}
                       alt={`Vỏ sò ${idx + 1}`}
-                      style={{ width: "clamp(54px, 8vw, 84px)", height: "clamp(54px, 8vw, 84px)", objectFit: "contain" }}
+                      style={{ width: "clamp(48px, 7vw, 78px)", height: "clamp(48px, 7vw, 78px)", objectFit: "contain" }}
                     />
                     <span style={{ fontSize: "12px", fontWeight: 800, color: isCounted ? "#175e4c" : "#60546f" }}>
                       {isCounted ? `✓ ${countedShells.indexOf(idx) + 1}` : "Chạm đếm"}
@@ -424,7 +437,7 @@ export default function MathIslandGame({ onBack, onAwardStars }: MathIslandGameP
 
             {/* Number choices */}
             <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "10px", height: "64px", flexShrink: 0 }}>
-              {[2, 3, 4].map((num) => (
+              {shellChoices.map((num) => (
                 <button
                   key={num}
                   onClick={() => handleCountAnswer(num)}
@@ -491,7 +504,7 @@ export default function MathIslandGame({ onBack, onAwardStars }: MathIslandGameP
           </div>
 
           <div style={{ flex: 1, display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", minWidth: 0 }}>
-            {/* Left Basket (2 starfish) */}
+            {/* Left Basket */}
             <button
               onClick={() => handleCompareAnswer("left")}
               style={{
@@ -508,20 +521,20 @@ export default function MathIslandGame({ onBack, onAwardStars }: MathIslandGameP
                 boxShadow: "0 3px 9px rgba(83,49,120,0.1)",
               }}
             >
-              <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", justifyContent: "center" }}>
-                {[0, 1].map((i) => (
+              <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", justifyContent: "center" }}>
+                {Array.from({ length: leftStarfish }, (_, i) => i).map((i) => (
                   <img
                     key={i}
                     src={`${BASE_PATH}/figma/sao-bien.png`}
                     alt="Sao biển"
-                    style={{ width: "clamp(48px, 6vw, 68px)", height: "clamp(48px, 6vw, 68px)", objectFit: "contain" }}
+                    style={{ width: "clamp(42px, 5.5vw, 60px)", height: "clamp(42px, 5.5vw, 60px)", objectFit: "contain" }}
                   />
                 ))}
               </div>
               <span style={{ fontSize: "15px", fontWeight: 800, color: "#25183d" }}>Giỏ bên trái</span>
             </button>
 
-            {/* Right Basket (4 starfish) */}
+            {/* Right Basket */}
             <button
               onClick={() => handleCompareAnswer("right")}
               style={{
@@ -538,13 +551,13 @@ export default function MathIslandGame({ onBack, onAwardStars }: MathIslandGameP
                 boxShadow: "0 3px 9px rgba(83,49,120,0.1)",
               }}
             >
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(2, auto)", gap: "8px", justifyContent: "center" }}>
-                {[0, 1, 2, 3].map((i) => (
+              <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", justifyContent: "center" }}>
+                {Array.from({ length: rightStarfish }, (_, i) => i).map((i) => (
                   <img
                     key={i}
                     src={`${BASE_PATH}/figma/sao-bien.png`}
                     alt="Sao biển"
-                    style={{ width: "clamp(44px, 5.5vw, 62px)", height: "clamp(44px, 5.5vw, 62px)", objectFit: "contain" }}
+                    style={{ width: "clamp(42px, 5.5vw, 60px)", height: "clamp(42px, 5.5vw, 60px)", objectFit: "contain" }}
                   />
                 ))}
               </div>
@@ -612,7 +625,7 @@ export default function MathIslandGame({ onBack, onAwardStars }: MathIslandGameP
                 boxShadow: "0 3px 9px rgba(83,49,120,0.08)",
               }}
             >
-              {(["shell", "starfish", "shell", "starfish", "shell"] as const).map((item, idx) => (
+              {patternItems.map((item, idx) => (
                 <img
                   key={idx}
                   src={`${BASE_PATH}/figma/${item === "shell" ? "vo-so.png" : "sao-bien.png"}`}

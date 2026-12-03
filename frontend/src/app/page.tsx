@@ -80,6 +80,7 @@ export default function HomePage() {
   );
   const [soundOn, setSoundOn] = useState(true);
   const [parentOpen, setParentOpen] = useState(false);
+  const [stickerOpen, setStickerOpen] = useState(false);
 
   const loadAll = useCallback(async () => {
     const [t, s, p, st] = await Promise.all([
@@ -287,9 +288,15 @@ export default function HomePage() {
           </div>
 
           <div className="d-flex flex-nowrap align-items-center gap-1.5 sm:gap-2 shrink-0">
-            {/* Star Counter */}
-            <div
-              className="d-flex align-items-center gap-1 px-2.5 py-1.5 font-black text-xs sm:text-sm"
+            {/* Star Counter -> C02 Bộ sưu tập nhãn dán */}
+            <button
+              type="button"
+              onClick={() => {
+                audioEngine.playTap();
+                setStickerOpen(true);
+              }}
+              title="Bộ sưu tập nhãn dán"
+              className="d-flex align-items-center gap-1 px-2.5 py-1.5 font-black text-xs sm:text-sm cursor-pointer"
               style={{
                 background: "var(--bvh-gold-soft)",
                 border: "1px solid var(--bvh-gold-border)",
@@ -299,7 +306,7 @@ export default function HomePage() {
             >
               <span style={{ color: "#a36a03" }}>★</span>
               <span>{student.stars}</span>
-            </div>
+            </button>
 
             {/* Flower Counter */}
             <div
@@ -785,9 +792,11 @@ export default function HomePage() {
               </div>
 
               <div className="col-4 col-sm-5 d-flex align-items-center justify-content-end pe-2 pe-md-4">
-                <img
+                <motion.img
                   src={`${BASE_PATH}/figma/hero-tho-may.png`}
                   alt="Thỏ Mây và Kho báu"
+                  animate={{ y: [0, -6, 0] }}
+                  transition={{ repeat: Infinity, duration: 2.8, ease: "easeInOut" }}
                   className="bvh-hero-img object-contain"
                   style={{
                     maxHeight: "clamp(96px, 23dvh, 195px)",
@@ -840,6 +849,8 @@ export default function HomePage() {
                       type="button"
                       initial={{ opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
+                      whileHover={{ y: -3, scale: 1.02 }}
+                      whileTap={{ scale: 0.97 }}
                       transition={{ delay: idx * 0.04 }}
                       onClick={() => handleSelectTopic(topic)}
                       className="ds-zone-card"
@@ -905,6 +916,83 @@ export default function HomePage() {
         progress={progress}
         onRefreshTopics={loadAll}
       />
+
+      {/* C02 · Bộ sưu tập nhãn dán của bé */}
+      {stickerOpen && (
+        <div
+          className="position-fixed inset-0 d-flex align-items-center justify-content-center p-3"
+          style={{
+            left: 0,
+            top: 0,
+            background: "rgba(37, 24, 61, 0.45)",
+            zIndex: 50,
+          }}
+          onClick={() => setStickerOpen(false)}
+        >
+          <div
+            className="w-100 p-4"
+            style={{
+              maxWidth: "560px",
+              background: "#fcfbfe",
+              borderRadius: "24px",
+              border: "2px solid #ebe2f8",
+              boxShadow: "0 16px 36px rgba(37, 24, 61, 0.25)",
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="d-flex align-items-center justify-content-between mb-3">
+              <div>
+                <span className="font-extrabold uppercase" style={{ fontSize: "11px", color: "#6336bf" }}>
+                  ★ BỘ SƯU TẬP CỦA {student.name.toUpperCase()}
+                </span>
+                <h3 className="m-0 font-black" style={{ color: "#25183d", fontSize: "22px" }}>
+                  Nhãn dán Thỏ Mây ({student.stars} sao)
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setStickerOpen(false)}
+                className="bvh-btn-surface px-3 py-1.5 font-extrabold"
+              >
+                Đóng
+              </button>
+            </div>
+            <div className="row g-2">
+              {[
+                { icon: "🐰", title: "Bạn thân Thỏ Mây", need: 0 },
+                { icon: "🌟", title: "Ngôi sao đầu tiên", need: 3 },
+                { icon: "🐚", title: "Thợ săn vỏ sò", need: 6 },
+                { icon: "🍎", title: "Ong chăm chỉ", need: 12 },
+                { icon: "📚", title: "Bé yêu đọc sách", need: 18 },
+                { icon: "🏆", title: "Nhà thám hiểm nhí", need: 25 },
+              ].map((st) => {
+                const unlocked = student.stars >= st.need;
+                return (
+                  <div key={st.title} className="col-6 col-sm-4">
+                    <div
+                      className="p-2.5 text-center h-100 d-flex flex-column align-items-center justify-content-center gap-1"
+                      style={{
+                        background: unlocked ? "#fff2cc" : "#f3edff",
+                        border: unlocked ? "2px solid #ffda69" : "1px dashed #cdddce",
+                        borderRadius: "16px",
+                        opacity: unlocked ? 1 : 0.65,
+                      }}
+                    >
+                      <span style={{ fontSize: "30px" }}>{unlocked ? st.icon : "🔒"}</span>
+                      <div className="font-extrabold text-xs" style={{ color: "#25183d" }}>
+                        {st.title}
+                      </div>
+                      <div className="font-bold text-[10px]" style={{ color: "#60546f" }}>
+                        {unlocked ? "Đã mở khóa ✓" : `Cần ${st.need} ★`}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
