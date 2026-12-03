@@ -25,28 +25,59 @@ export function requestLandscapeFullscreen(): Promise<void> {
   })();
 }
 
+export function FullscreenToggle() {
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    const sync = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    sync();
+    document.addEventListener("fullscreenchange", sync);
+    return () => document.removeEventListener("fullscreenchange", sync);
+  }, []);
+
+  const toggleFullscreen = async () => {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen().catch(() => {});
+    } else {
+      await requestLandscapeFullscreen();
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={toggleFullscreen}
+      aria-label={isFullscreen ? "Thoát toàn màn hình" : "Toàn màn hình"}
+      title={isFullscreen ? "Thoát toàn màn hình" : "Toàn màn hình 16:9"}
+      className="toy-btn p-2.5 sm:p-3 rounded-2xl border-b-4 bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-300 cursor-pointer"
+    >
+      {isFullscreen ? (
+        <Minimize2 className="w-5 h-5" />
+      ) : (
+        <Maximize2 className="w-5 h-5" />
+      )}
+    </button>
+  );
+}
+
 export function ViewportStage({ children }: ViewportStageProps) {
   const [isPortraitMobile, setIsPortraitMobile] = useState(false);
   const [dismissedPrompt, setDismissedPrompt] = useState(false);
-  const [isFullscreen, setIsFullscreen] = useState(false);
 
   const checkOrientation = useCallback(() => {
     if (typeof window === "undefined") return;
     const portrait =
       window.innerHeight > window.innerWidth && window.innerWidth < 900;
     setIsPortraitMobile(portrait);
-    setIsFullscreen(Boolean(document.fullscreenElement));
   }, []);
 
   useEffect(() => {
     checkOrientation();
     window.addEventListener("resize", checkOrientation);
     window.addEventListener("orientationchange", checkOrientation);
-    document.addEventListener("fullscreenchange", checkOrientation);
     return () => {
       window.removeEventListener("resize", checkOrientation);
       window.removeEventListener("orientationchange", checkOrientation);
-      document.removeEventListener("fullscreenchange", checkOrientation);
     };
   }, [checkOrientation]);
 
@@ -64,34 +95,11 @@ export function ViewportStage({ children }: ViewportStageProps) {
     return () => window.removeEventListener("pointerdown", handleFirstTap);
   }, []);
 
-  const toggleFullscreen = async () => {
-    if (document.fullscreenElement) {
-      await document.exitFullscreen().catch(() => {});
-    } else {
-      await requestLandscapeFullscreen();
-    }
-  };
-
   return (
-    <div className="h-[100dvh] w-full flex flex-col items-center justify-center bg-gradient-to-b from-[#E8F7FF] via-[#FFFDF5] to-[#F2FBE8] p-0 sm:p-1.5 overflow-hidden">
-      {/* 16:9 Single-Screen Stage Container (No Scroll) */}
-      <div className="relative w-full max-w-[1440px] h-[100dvh] sm:h-[min(calc(100dvh-0.75rem),calc(100vw*9/16))] sm:max-h-[810px] bg-white/50 sm:rounded-[2rem] sm:shadow-xl sm:border-2 sm:border-white/80 overflow-hidden flex flex-col">
+    <div className="ds-viewport-root">
+      {/* Bootstrap + Design System Stage Container */}
+      <div className="ds-stage-shell">
         {children}
-
-        {/* Floating Fullscreen Toggle (bottom-right) */}
-        <button
-          type="button"
-          onClick={toggleFullscreen}
-          aria-label={isFullscreen ? "Thoát toàn màn hình" : "Toàn màn hình"}
-          title={isFullscreen ? "Thoát toàn màn hình" : "Toàn màn hình 16:9"}
-          className="fixed bottom-3 right-3 z-40 p-2.5 rounded-2xl bg-white/90 hover:bg-white text-slate-600 shadow-md border-2 border-slate-200 cursor-pointer transition-transform active:scale-95"
-        >
-          {isFullscreen ? (
-            <Minimize2 className="w-5 h-5" />
-          ) : (
-            <Maximize2 className="w-5 h-5" />
-          )}
-        </button>
       </div>
 
       {/* Friendly Portrait-to-Landscape Prompt on Mobile */}

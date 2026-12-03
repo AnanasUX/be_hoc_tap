@@ -152,9 +152,9 @@ export function GameEngine({
   const isBubbleGame = currentQ.activity_type === "bubble_pop";
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-3 sm:px-5 py-2 sm:py-3 flex flex-col justify-between flex-1 min-h-0 overflow-hidden">
+    <div className="container-fluid px-3 px-md-4 py-2 py-md-3 d-flex flex-column justify-content-between flex-grow-1 overflow-hidden">
       {/* Top Bar */}
-      <div className="shrink-0 flex items-center justify-between gap-3 mb-1">
+      <div className="d-flex align-items-center justify-content-between gap-2 mb-1">
         <button
           type="button"
           onClick={() => {
@@ -234,21 +234,16 @@ export function GameEngine({
         </motion.button>
       </div>
 
-      {/* Options Grid */}
-      <div className="flex-1 min-h-0 flex items-center justify-center py-1 sm:py-2">
+      {/* Options Grid (Bootstrap 12-Col Design System) */}
+      <div className="flex-grow-1 d-flex align-items-center justify-content-center py-1 py-md-2">
         <AnimatePresence mode="wait">
           <motion.div
             key={currentQ.id}
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -18 }}
-            className={`grid gap-5 w-full ${
-              visibleOptions.length === 2
-                ? "grid-cols-1 sm:grid-cols-2 max-w-2xl"
-                : visibleOptions.length === 3
-                ? "grid-cols-1 sm:grid-cols-3 max-w-3xl"
-                : "grid-cols-2 sm:grid-cols-4 max-w-4xl"
-            }`}
+            className="row g-2 g-md-3 justify-content-center w-100"
+            style={{ maxWidth: visibleOptions.length === 2 ? "740px" : "960px" }}
           >
             {visibleOptions.map((option, idx) => {
               const colorClass =
@@ -256,40 +251,47 @@ export function GameEngine({
               const isSelectedCorrect =
                 isCorrectLock && option.id === currentQ.correct_option_id;
               const isWobbling = wobbleId === option.id;
+              const colClass =
+                visibleOptions.length === 2
+                  ? "col-6"
+                  : visibleOptions.length === 3
+                  ? "col-4"
+                  : "col-6 col-md-3";
 
               return (
-                <motion.button
-                  key={option.id}
-                  type="button"
-                  onClick={() => handleOptionTap(option)}
-                  animate={
-                    isSelectedCorrect
-                      ? { scale: [1, 1.12, 1.05], rotate: [0, -3, 3, 0] }
-                      : isWobbling
-                      ? { x: [0, -10, 10, -8, 8, 0] }
-                      : isBubbleGame
-                      ? { y: [0, -10, 0] }
-                      : {}
-                  }
-                  transition={
-                    isBubbleGame && !isSelectedCorrect && !isWobbling
-                      ? {
-                          repeat: Infinity,
-                          duration: 2.4 + idx * 0.4,
-                          ease: "easeInOut",
-                        }
-                      : { duration: 0.45 }
-                  }
-                  className={`toy-btn relative flex flex-col items-center justify-center ${
-                    isBubbleGame
-                      ? "rounded-full aspect-square max-w-[140px] sm:max-w-[175px] mx-auto w-full"
-                      : "rounded-[1.8rem] min-h-[105px] sm:min-h-[145px]"
-                  } p-3 sm:p-5 border-4 border-b-[8px] shadow-xl cursor-pointer ${colorClass} ${
-                    isSelectedCorrect
-                      ? "ring-8 ring-emerald-300 border-emerald-500"
-                      : ""
-                  }`}
-                >
+                <div key={option.id} className={colClass}>
+                  <motion.button
+                    type="button"
+                    onClick={() => handleOptionTap(option)}
+                    animate={
+                      isSelectedCorrect
+                        ? { scale: [1, 1.1, 1.04], rotate: [0, -3, 3, 0] }
+                        : isWobbling
+                        ? { x: [0, -10, 10, -8, 8, 0] }
+                        : isBubbleGame
+                        ? { y: [0, -8, 0] }
+                        : {}
+                    }
+                    transition={
+                      isBubbleGame && !isSelectedCorrect && !isWobbling
+                        ? {
+                            repeat: Infinity,
+                            duration: 2.4 + idx * 0.4,
+                            ease: "easeInOut",
+                          }
+                        : { duration: 0.45 }
+                    }
+                    className={`ds-toy-btn ds-option-card position-relative ${
+                      isBubbleGame
+                        ? "rounded-circle ratio ratio-1x1 mx-auto"
+                        : ""
+                    } ${colorClass} ${
+                      isSelectedCorrect
+                        ? "ring-4 ring-emerald-300 border-emerald-500"
+                        : ""
+                    }`}
+                    style={isBubbleGame ? { maxWidth: "160px" } : undefined}
+                  >
                   {/* Star burst on correct */}
                   {isSelectedCorrect && (
                     <motion.span
@@ -327,7 +329,8 @@ export function GameEngine({
                       )}
                     </div>
                   )}
-                </motion.button>
+                    </motion.button>
+                </div>
               );
             })}
           </motion.div>
