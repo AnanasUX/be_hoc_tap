@@ -1,6 +1,9 @@
+import argparse
 import hashlib
 import json
 import os
+from typing import Optional
+
 from gtts import gTTS
 
 OUTPUT_DIR = os.path.abspath(
@@ -22,7 +25,7 @@ PHRASES = [
     "Ngôi nhà dấu thanh! Làm quen sắc, huyền, hỏi, ngã, nặng",
     "Góc kể chuyện! Nghe truyện tranh tương tác cùng Thỏ Mây",
     # Lesson 1: Khu chữ A
-    "Con ơi! Hãy chạm vào chữ A nào!",
+    "Con ơi! Hãy chạm vào chữ A nhé!",
     "Chữ A",
     "Chữ B",
     "Chữ O",
@@ -110,23 +113,70 @@ def text_hash(text: str) -> str:
     return hashlib.sha1(text.strip().encode("utf-8")).hexdigest()[:12]
 
 
-def generate_all():
+def init_vieneu() -> Optional[object]:
+    """Initialize VieNeu-TTS (https://github.com/pnnbao97/VieNeu-TTS) if available."""
+    try:
+        from vieneu import Vieneu  # type: ignore
+
+        return Vieneu()
+    except Exception as exc:
+        print(f"[VieNeu-TTS] Không thể khởi tạo VieNeu-TTS ({exc}). Sẽ dùng gTTS dự phòng.")
+        return None
+
+
+def synthesize_phrase(
+    phrase: str,
+    filepath: str,
+    engine: str = "vieneu",
+    vieneu_tts: Optional[object] = None,
+    voice: Optional[str] = None,
+) -> str:
+    """Synthesize a Vietnamese phrase using VieNeu-TTS (preferred) or gTTS fallback."""
+    if engine == "vieneu" and vieneu_tts is not None:
+        wav_path = os.path.splitext(filepath)[0] + ".wav"
+        kwargs = {"text": phrase}
+        if voice:
+            kwargs["voice"] = voice
+        audio = vieneu_tts.infer(**kwargs)
+        vieneu_tts.save(audio, wav_path)
+        return os.path.basename(wav_path)
+
+    mp3_path = os.path.splitext(filepath)[0] + ".mp3"
+    tts = gTTS(text=phrase, lang="vi", slow=False)
+    tts.save(mp3_path)
+    return os.path.basename(mp3_path)
+
+
+def generate_all(engine: str = "vieneu", voice: Optional[str] = None, force: bool = False):
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     manifest = {}
     unique_phrases = list(dict.fromkeys(PHRASES))
 
-    for idx, phrase in enumerate(unique_phrases, 1):
-        h = text_hash(phrase)
-        filename = f"{h}.mp3"
-        filepath = os.path.join(OUTPUT_DIR, filename)
-        manifest[phrase.strip()] = f"/audio/{filename}"
+    vieneu_tts = init_vieneu() if engine == "vieneu" else None
+    active_engine = "vieneu" if vieneu_tts is not None else "gtts"
+    ext = ".wav" if active_engine == "vieneu" else ".mp3"
+    print(f"Using TTS engine: {active_engine}" + (f" (voice={voice})" if voice else ""))
 
-        if os.path.exists(filepath) and os.path.getsize(filepath) > 0:
+    for idx, phrase in enumerate(unique_phrases, 1):
+        clean = phrase.strip()
+        h = text_hash(clean)
+        filename = f"{h}{ext}"
+        filepath = os.path.join(OUTPUT_DIR, filename)
+
+        # Keep existing mp3 if not forcing and wav doesn't exist
+        fallback_mp3 = os.path.join(OUTPUT_DIR, f"{h}.mp3")
+        if not force and os.path.exists(filepath) and os.path.getsize(filepath) > 0:
+            manifest[clean] = f"/audio/{filename}"
+            continue
+        if not force and active_engine == "gtts" and os.path.exists(fallback_mp3) and os.path.getsize(fallback_mp3) > 0:
+            manifest[clean] = f"/audio/{h}.mp3"
             continue
 
-        tts = gTTS(text=phrase, lang="vi", slow=False)
-        tts.save(filepath)
-        print(f"[{idx}/{len(unique_phrases)}] Generated {filename} -> {phrase[:45]}")
+        generated_name = synthesize_phrase(
+            clean, filepath, engine=active_engine, vieneu_tts=vieneu_tts, voice=voice
+        )
+        manifest[clean] = f"/audio/{generated_name}"
+        print(f"[{idx}/{len(unique_phrases)}] Generated {generated_name} -> {clean[:45]}")
 
     with open(MANIFEST_PATH, "w", encoding="utf-8") as f:
         json.dump(manifest, f, ensure_ascii=False, indent=2)
@@ -135,4 +185,9 @@ def generate_all():
 
 
 if __name__ == "__main__":
-    generate_all()
+    parser = argparse.ArgumentParser(description="Generate Vietnamese AI audio using VieNeu-TTS or gTTS")
+    parser.add_argument("--engine", choices=["vieneu", "gtts"], default="vieneu", help="TTS engine")
+    parser.add_argument("--voice", default=None, help="VieNeu-TTS preset voice name (e.g. 'Ngọc Huyền', 'Minh Quân')")
+    parser.add_argument("--force", action="store_true", help="Regenerate existing audio files")
+    args = parser.parse_args()
+    generate_all(engine=args.engine, voice=args.voice, force=args.force)

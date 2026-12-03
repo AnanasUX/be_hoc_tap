@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Nunito } from "next/font/google";
+import { ViewportStage } from "@/components/ViewportStage";
 import "./globals.css";
+
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
 const nunito = Nunito({
   subsets: ["vietnamese", "latin"],
@@ -12,6 +15,7 @@ export const metadata: Metadata = {
   title: "BÉ VUI HỌC – Thế giới khám phá tiếng Việt",
   description:
     "Ứng dụng vui chơi và khám phá tiếng Việt dành cho trẻ mầm non 3–6 tuổi",
+  manifest: `${basePath}/manifest.json`,
 };
 
 export const viewport: Viewport = {
@@ -29,7 +33,7 @@ export default function RootLayout({
   return (
     <html lang="vi" className={`${nunito.variable} h-full antialiased`}>
       <body className="min-h-full font-sans bg-[#FFFDF5] text-[#2B2D42] selection:bg-amber-200 overflow-x-hidden">
-        {children}
+        <ViewportStage>{children}</ViewportStage>
       </body>
     </html>
   );

@@ -219,3 +219,60 @@ def cms_delete_question(question_id: int, db: Session = Depends(get_db)):
     db.delete(q)
     db.commit()
     return {"deleted": True, "id": question_id}
+
+
+# --- VieNeu-TTS live synthesis endpoint (local/self-hosted) ---
+_vieneu_instance = None
+
+
+def _get_vieneu():
+    global _vieneu_instance
+    if _vieneu_instance is None:
+        try:
+            from vieneu import Vieneu  # type: ignore
+
+            _vieneu_instance = Vieneu()
+        except Exception:
+            _vieneu_instance = False
+    return _vieneu_instance if _vieneu_instance is not False else None
+
+
+@app.get("/api/tts")
+def synthesize_tts(text: str, voice: str = ""):
+    from fastapi.responses import Response
+    import io
+    import tempfile
+    import os
+
+    clean_text = text.strip()
+    if not clean_text:
+        raise HTTPException(status_code=400, detail="Thiếu nội dung text")
+
+    tts = _get_vieneu()
+    if tts is not None:
+        try:
+            kwargs = {"text": clean_text}
+            if voice:
+                kwargs["voice"] = voice
+            audio = tts.infer(**kwargs)
+            with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
+                tmp_path = tmp.name
+            try:
+                tts.save(audio, tmp_path)
+                with open(tmp_path, "rb") as f:
+                    data = f.read()
+                return Response(content=data, media_type="audio/wav")
+            finally:
+                if os.path.exists(tmp_path):
+                    os.remove(tmp_path)
+        except Exception:
+            pass
+
+    try:
+        from gtts import gTTS
+
+        buf = io.BytesIO()
+        gTTS(text=clean_text, lang="vi", slow=False).write_to_fp(buf)
+        return Response(content=buf.getvalue(), media_type="audio/mpeg")
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=f"TTS không khả dụng: {exc}")

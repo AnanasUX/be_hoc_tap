@@ -3,6 +3,7 @@
 import audioManifest from "./audioManifest.json";
 
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "";
 const MANIFEST = audioManifest as Record<string, string>;
 
 class AudioEngine {
@@ -128,10 +129,10 @@ class AudioEngine {
         };
         audio.onerror = () => {
           if (this.currentAudio === audio) this.currentAudio = null;
-          this.speakWithSynthesis(cleanText, onEnd);
+          this.speakWithRemoteOrSynthesis(cleanText, onEnd);
         };
         audio.play().catch(() => {
-          this.speakWithSynthesis(cleanText, onEnd);
+          this.speakWithRemoteOrSynthesis(cleanText, onEnd);
         });
         return;
       } catch {
@@ -139,7 +140,32 @@ class AudioEngine {
       }
     }
 
-    this.speakWithSynthesis(cleanText, onEnd);
+    this.speakWithRemoteOrSynthesis(cleanText, onEnd);
+  }
+
+  private speakWithRemoteOrSynthesis(text: string, onEnd?: () => void) {
+    if (API_URL && typeof window !== "undefined") {
+      try {
+        const ttsUrl = `${API_URL}/tts?text=${encodeURIComponent(text)}`;
+        const audio = new Audio(ttsUrl);
+        this.currentAudio = audio;
+        audio.onended = () => {
+          if (this.currentAudio === audio) this.currentAudio = null;
+          if (onEnd) onEnd();
+        };
+        audio.onerror = () => {
+          if (this.currentAudio === audio) this.currentAudio = null;
+          this.speakWithSynthesis(text, onEnd);
+        };
+        audio.play().catch(() => {
+          this.speakWithSynthesis(text, onEnd);
+        });
+        return;
+      } catch {
+        // fallback to Web Speech API
+      }
+    }
+    this.speakWithSynthesis(text, onEnd);
   }
 
   private speakWithSynthesis(text: string, onEnd?: () => void) {

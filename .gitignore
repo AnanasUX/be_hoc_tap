@@ -6,3 +6,13 @@ backend/__pycache__/
 backend/*.db
 .DS_Store
 *.log
+
+# Environment variables & secrets (NEVER commit)
+.env
+.env.local
+.env.*.local
+frontend/.env
+frontend/.env.local
+frontend/.env.*.local
+backend/.env
+backend/.env.local

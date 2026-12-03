@@ -3,3 +3,7 @@ uvicorn[standard]>=0.30.0
 sqlalchemy>=2.0.35
 pydantic>=2.9.0
 pydantic-settings>=2.5.0
+gTTS>=2.5.0
+# VieNeu-TTS (https://github.com/pnnbao97/VieNeu-TTS) - requires eSpeak NG + onnxruntime
+vieneu>=1.0.0
+onnxruntime>=1.18.0

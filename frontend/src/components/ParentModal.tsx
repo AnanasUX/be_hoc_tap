@@ -5,17 +5,29 @@ import { motion } from "framer-motion";
 import {
   BookOpen,
   CheckCircle2,
+  Database,
+  LogOut,
   Plus,
   Settings,
   ShieldCheck,
+  Trash2,
   User,
+  Volume2,
   X,
 } from "lucide-react";
 import {
   cmsCreateQuestion,
+  cmsCreateTopic,
+  cmsDeleteQuestion,
+  cmsGetUserEmail,
   cmsListQuestions,
+  cmsSeedFallbackToSupabase,
+  cmsSignIn,
+  cmsSignOut,
   cmsToggleQuestionStatus,
+  isSupabaseConfigured,
 } from "@/lib/api";
+import { audioEngine } from "@/lib/audioEngine";
 import {
   AgeGroupCode,
   LearningTopic,
@@ -78,6 +90,13 @@ export function ParentModal({
   const [newTarget, setNewTarget] = useState("");
   const [newOpt1, setNewOpt1] = useState("");
   const [newOpt2, setNewOpt2] = useState("");
+  const [cmsEmail, setCmsEmail] = useState("");
+  const [cmsPassword, setCmsPassword] = useState("");
+  const [cmsUserEmail, setCmsUserEmail] = useState<string | null>(null);
+  const [cmsNotice, setCmsNotice] = useState<string>("");
+  const [showTopicForm, setShowTopicForm] = useState(false);
+  const [newTopicTitle, setNewTopicTitle] = useState("");
+  const [newTopicSub, setNewTopicSub] = useState("");
 
   useEffect(() => {
     if (isOpen) {
@@ -92,6 +111,7 @@ export function ParentModal({
   useEffect(() => {
     if (unlocked && activeTab === "cms") {
       cmsListQuestions().then(setCmsQuestions);
+      cmsGetUserEmail().then(setCmsUserEmail);
     }
   }, [unlocked, activeTab]);
 
@@ -123,7 +143,7 @@ export function ParentModal({
   const handleCreateQuestion = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newPrompt.trim() || !newOpt1.trim() || !newOpt2.trim()) return;
-    const created = await cmsCreateQuestion({
+    const res = await cmsCreateQuestion({
       lesson_id: newLessonId,
       activity_type: newActivityType,
       prompt_text: newPrompt.trim(),
@@ -156,7 +176,14 @@ export function ParentModal({
       status: "published",
       sort_order: cmsQuestions.length + 1,
     });
-    setCmsQuestions((prev) => [...prev, created]);
+    setCmsQuestions((prev) => [...prev, res.item]);
+    setCmsNotice(
+      res.error
+        ? `Lưu cục bộ (Supabase cần đăng nhập Admin: ${res.error})`
+        : res.source === "supabase"
+        ? "Đã lưu câu hỏi lên Supabase!"
+        : "Đã lưu câu hỏi mới!"
+    );
     setNewPrompt("");
     setNewTarget("");
     setNewOpt1("");
@@ -171,6 +198,67 @@ export function ParentModal({
       prev.map((item) => (item.id === q.id ? updated : item))
     );
     await onRefreshTopics();
+  };
+
+  const handleDeleteQuestion = async (qId: number) => {
+    const ok = await cmsDeleteQuestion(qId);
+    if (ok) {
+      setCmsQuestions((prev) => prev.filter((item) => item.id !== qId));
+      setCmsNotice("Đã xóa câu hỏi khỏi Supabase.");
+      await onRefreshTopics();
+    } else {
+      setCmsNotice("Không thể xóa (cần đăng nhập Admin Supabase).");
+    }
+  };
+
+  const handleSupabaseLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const res = await cmsSignIn(cmsEmail.trim(), cmsPassword);
+    if (res.ok) {
+      setCmsUserEmail(res.email || cmsEmail.trim());
+      setCmsPassword("");
+      setCmsNotice("Đăng nhập Admin Supabase thành công!");
+    } else {
+      setCmsNotice(`Đăng nhập thất bại: ${res.error}`);
+    }
+  };
+
+  const handleSeedSupabase = async () => {
+    const res = await cmsSeedFallbackToSupabase();
+    setCmsNotice(res.message);
+    if (res.ok) {
+      await onRefreshTopics();
+      const updatedQ = await cmsListQuestions();
+      setCmsQuestions(updatedQ);
+    }
+  };
+
+  const handleCreateTopic = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newTopicTitle.trim()) return;
+    const slug = newTopicTitle
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)/g, "");
+    const res = await cmsCreateTopic({
+      slug: slug || `topic-${Date.now()}`,
+      title: newTopicTitle.trim(),
+      subtitle: newTopicSub.trim() || "Chủ đề mới",
+      icon: "alphabet",
+      color_theme: "sunny",
+      sort_order: topics.length + 1,
+    });
+    if (res.ok) {
+      setNewTopicTitle("");
+      setNewTopicSub("");
+      setShowTopicForm(false);
+      setCmsNotice("Đã thêm chủ đề mới lên Supabase!");
+      await onRefreshTopics();
+    } else {
+      setCmsNotice(`Lỗi tạo chủ đề: ${res.error}`);
+    }
   };
 
   return (
@@ -460,6 +548,125 @@ export function ParentModal({
 
               {activeTab === "cms" && (
                 <div className="space-y-4">
+                  {/* Supabase Connection & Admin Auth */}
+                  <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <Database className="w-4 h-4 text-emerald-600" />
+                        <span className="text-sm font-extrabold text-slate-800">
+                          {isSupabaseConfigured()
+                            ? "Supabase CMS đã kết nối"
+                            : "Chế độ cục bộ (chưa cấu hình Supabase)"}
+                        </span>
+                      </div>
+                      {cmsUserEmail && (
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full">
+                            Admin: {cmsUserEmail}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              await cmsSignOut();
+                              setCmsUserEmail(null);
+                              setCmsNotice("Đã đăng xuất Admin.");
+                            }}
+                            className="flex items-center gap-1 text-xs font-bold text-rose-600 hover:underline cursor-pointer"
+                          >
+                            <LogOut className="w-3.5 h-3.5" />
+                            Thoát
+                          </button>
+                        </div>
+                      )}
+                    </div>
+
+                    {isSupabaseConfigured() && !cmsUserEmail && (
+                      <form
+                        onSubmit={handleSupabaseLogin}
+                        className="grid grid-cols-1 sm:grid-cols-3 gap-2"
+                      >
+                        <input
+                          type="email"
+                          placeholder="Email Admin Supabase"
+                          value={cmsEmail}
+                          onChange={(e) => setCmsEmail(e.target.value)}
+                          className="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white"
+                          required
+                        />
+                        <input
+                          type="password"
+                          placeholder="Mật khẩu Admin"
+                          value={cmsPassword}
+                          onChange={(e) => setCmsPassword(e.target.value)}
+                          className="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white"
+                          required
+                        />
+                        <button
+                          type="submit"
+                          className="rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs px-4 py-2 cursor-pointer"
+                        >
+                          Đăng nhập Quản trị
+                        </button>
+                      </form>
+                    )}
+
+                    {isSupabaseConfigured() && cmsUserEmail && (
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          onClick={handleSeedSupabase}
+                          className="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3 py-1.5 cursor-pointer"
+                        >
+                          Đồng bộ dữ liệu mẫu lên Supabase
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setShowTopicForm((v) => !v)}
+                          className="rounded-xl bg-amber-500 hover:bg-amber-400 text-white font-bold text-xs px-3 py-1.5 cursor-pointer"
+                        >
+                          + Thêm chủ đề
+                        </button>
+                      </div>
+                    )}
+
+                    {cmsNotice && (
+                      <div className="text-xs font-bold text-sky-700 bg-sky-50 border border-sky-200 rounded-xl px-3 py-2">
+                        {cmsNotice}
+                      </div>
+                    )}
+                  </div>
+
+                  {showTopicForm && (
+                    <form
+                      onSubmit={handleCreateTopic}
+                      className="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-2"
+                    >
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input
+                          type="text"
+                          placeholder="Tên chủ đề mới (VD: Vườn Toán Học)"
+                          value={newTopicTitle}
+                          onChange={(e) => setNewTopicTitle(e.target.value)}
+                          className="rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold bg-white"
+                          required
+                        />
+                        <input
+                          type="text"
+                          placeholder="Mô tả ngắn"
+                          value={newTopicSub}
+                          onChange={(e) => setNewTopicSub(e.target.value)}
+                          className="rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold bg-white"
+                        />
+                      </div>
+                      <button
+                        type="submit"
+                        className="rounded-xl bg-amber-500 text-white font-extrabold text-xs px-4 py-2 cursor-pointer"
+                      >
+                        Lưu chủ đề
+                      </button>
+                    </form>
+                  )}
+
                   <div className="flex items-center justify-between">
                     <h4 className="font-extrabold text-slate-800">
                       Danh sách câu hỏi ({cmsQuestions.length})
@@ -571,17 +778,37 @@ export function ParentModal({
                             {q.age_group_code}
                           </div>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => handleToggleStatus(q)}
-                          className={`px-3 py-1 rounded-full text-xs font-extrabold cursor-pointer ${
-                            q.status === "published"
-                              ? "bg-emerald-100 text-emerald-700"
-                              : "bg-amber-100 text-amber-700"
-                          }`}
-                        >
-                          {q.status === "published" ? "Published" : "Draft"}
-                        </button>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => audioEngine.speak(q.prompt_audio_text || q.prompt_text)}
+                            title="Nghe thử giọng đọc"
+                            className="p-1.5 rounded-full bg-sky-50 text-sky-600 hover:bg-sky-100 cursor-pointer"
+                          >
+                            <Volume2 className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleToggleStatus(q)}
+                            className={`px-3 py-1 rounded-full text-xs font-extrabold cursor-pointer ${
+                              q.status === "published"
+                                ? "bg-emerald-100 text-emerald-700"
+                                : "bg-amber-100 text-amber-700"
+                            }`}
+                          >
+                            {q.status === "published" ? "Published" : "Draft"}
+                          </button>
+                          {cmsUserEmail && (
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteQuestion(q.id)}
+                              title="Xóa câu hỏi"
+                              className="p-1.5 rounded-full bg-rose-50 text-rose-500 hover:bg-rose-100 cursor-pointer"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          )}
+                        </div>
                       </div>
                     ))}
                   </div>

@@ -1,0 +1,10 @@
+{
+  "name": "BÉ VUI HỌC – Thế giới khám phá tiếng Việt",
+  "short_name": "Bé Vui Học",
+  "description": "Ứng dụng vui chơi và khám phá tiếng Việt dành cho trẻ mầm non 3–6 tuổi",
+  "start_url": ".",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#FFFDF5",
+  "theme_color": "#38BDF8"
+}
