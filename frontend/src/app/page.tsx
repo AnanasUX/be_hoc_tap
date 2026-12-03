@@ -4,8 +4,11 @@ import React, { useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Volume2, VolumeX } from "lucide-react";
 import { GameEngine } from "@/components/GameEngine";
+import BubbleCatchGame from "@/components/BubbleCatchGame";
+import DragDropToneGame from "@/components/DragDropToneGame";
 import MathIslandGame from "@/components/MathIslandGame";
 import MiniGameStage, { MiniGameMode } from "@/components/MiniGameStage";
+import TracingCanvasGame from "@/components/TracingCanvasGame";
 import { ParentModal } from "@/components/ParentModal";
 import { FullscreenToggle } from "@/components/ViewportStage";
 import { generateCompanionReply } from "@/lib/aiCompanion";
@@ -75,6 +78,9 @@ export default function HomePage() {
   const [activeMiniGame, setActiveMiniGame] = useState<MiniGameMode | null>(
     null
   );
+  const [arcadeGame, setArcadeGame] = useState<
+    "tracing" | "drag_tone" | "bubble_catch" | null
+  >(null);
   const [greetingText, setGreetingText] = useState<string>(
     "Hôm nay bé muốn khám phá gì?"
   );
@@ -189,6 +195,47 @@ export default function HomePage() {
 
   const isLessonCompleted = (lessonId: number) =>
     progress.some((p) => p.lesson_id === lessonId && p.completed);
+
+  // If playing real Canvas Tracing / Drag-Drop / Bubble Catch arcade games
+  if (arcadeGame === "tracing") {
+    return (
+      <div
+        className="d-flex flex-column flex-grow-1 min-h-0 h-100 overflow-hidden"
+        style={{ background: "var(--bvh-bg-warm)", gridRow: "1 / -1" }}
+      >
+        <TracingCanvasGame
+          onBack={() => setArcadeGame(null)}
+          onAwardStars={handleAwardBonusStars}
+        />
+      </div>
+    );
+  }
+  if (arcadeGame === "drag_tone") {
+    return (
+      <div
+        className="d-flex flex-column flex-grow-1 min-h-0 h-100 overflow-hidden"
+        style={{ background: "var(--bvh-bg-warm)", gridRow: "1 / -1" }}
+      >
+        <DragDropToneGame
+          onBack={() => setArcadeGame(null)}
+          onAwardStars={handleAwardBonusStars}
+        />
+      </div>
+    );
+  }
+  if (arcadeGame === "bubble_catch") {
+    return (
+      <div
+        className="d-flex flex-column flex-grow-1 min-h-0 h-100 overflow-hidden"
+        style={{ background: "var(--bvh-bg-warm)", gridRow: "1 / -1" }}
+      >
+        <BubbleCatchGame
+          onBack={() => setArcadeGame(null)}
+          onAwardStars={handleAwardBonusStars}
+        />
+      </div>
+    );
+  }
 
   // If playing Đảo toán học (M01-M05), render MathIslandGame in full stage
   if (mathIslandOpen) {
@@ -763,7 +810,7 @@ export default function HomePage() {
                 >
                   Đếm vỏ sò, tìm quy luật và mở rương!
                 </p>
-                <div className="d-flex flex-wrap gap-2 mt-1">
+                <div className="d-flex flex-wrap flex-sm-nowrap gap-1.5 mt-1">
                   <button
                     type="button"
                     onClick={handleOpenMathIsland}
@@ -775,18 +822,31 @@ export default function HomePage() {
                     type="button"
                     onClick={() => {
                       audioEngine.playTap();
-                      setViewMode("world_map");
+                      setArcadeGame("tracing");
                     }}
-                    className="bvh-btn-surface px-3 py-1.5 sm:py-2 text-xs sm:text-sm"
+                    className="bvh-btn-surface px-2.5 py-1.5 sm:py-2 text-xs sm:text-sm"
                   >
-                    Bản đồ
+                    ✏️ Tô nét
                   </button>
                   <button
                     type="button"
-                    onClick={handleContinueLearning}
-                    className="bvh-btn-surface px-3 py-1.5 sm:py-2 text-xs sm:text-sm d-none d-sm-inline-flex align-items-center gap-1"
+                    onClick={() => {
+                      audioEngine.playTap();
+                      setArcadeGame("drag_tone");
+                    }}
+                    className="bvh-btn-surface px-2.5 py-1.5 sm:py-2 text-xs sm:text-sm"
                   >
-                    ▶ Chơi tiếp
+                    🧲 Kéo thả
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      audioEngine.playTap();
+                      setArcadeGame("bubble_catch");
+                    }}
+                    className="bvh-btn-surface px-2.5 py-1.5 sm:py-2 text-xs sm:text-sm"
+                  >
+                    🫧 Bắt bóng
                   </button>
                 </div>
               </div>
