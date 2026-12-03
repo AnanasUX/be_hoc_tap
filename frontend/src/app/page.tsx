@@ -356,15 +356,15 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={handleMascotGreet}
-                className="ds-toy-btn shrink-0 d-flex align-items-center gap-1.5 bg-sky-100 hover:bg-sky-200 text-sky-800 font-extrabold text-xs sm:text-sm px-3 py-2 border-0 border-b-4 border-sky-300"
+                className="ds-toy-btn shrink-0 d-flex align-items-center gap-1.5 bg-gradient-to-b from-sky-400 to-sky-500 text-white font-black text-xs sm:text-sm px-3.5 py-2 border-0 border-b-4 border-sky-700 shadow-sm"
               >
-                <Sparkles className="w-4 h-4 text-sky-600" />
+                <Sparkles className="w-4 h-4" />
                 <span className="d-none d-md-inline">Trò chuyện cùng Thỏ Mây</span>
                 <span className="d-md-none">Trò chuyện</span>
               </button>
             </div>
 
-            {/* 5 Discovery Zones – Balanced Bootstrap Grid (3 top + 2 bottom on PC) */}
+            {/* 5 Discovery Zones – Glossy 3D Storybook Cards */}
             <div className="row g-2 g-md-3 flex-grow-1">
               {topics.map((topic, idx) => {
                 const theme =
@@ -397,20 +397,33 @@ export default function HomePage() {
                       onClick={() => handleSelectTopic(topic)}
                       className={`ds-toy-btn ds-zone-card ${variantClass}`}
                     >
-                      <div className="d-flex align-items-center justify-content-between w-100 gap-2">
-                        <span className="text-3xl sm:text-4xl lg:text-5xl drop-shadow">
+                      {/* Watermark Emoji */}
+                      <span
+                        aria-hidden="true"
+                        className="position-absolute bottom-0 end-0 pe-2 pb-1 text-6xl sm:text-7xl opacity-15 pointer-events-none select-none"
+                      >
+                        {theme.emoji}
+                      </span>
+
+                      <div className="d-flex align-items-center justify-content-between w-100 gap-2 position-relative">
+                        <span className="ds-zone-icon-bubble text-2xl sm:text-3xl lg:text-4xl drop-shadow">
                           {theme.emoji}
                         </span>
                         <span
-                          className={`rounded-full px-2.5 py-0.5 text-xs font-black ${theme.badge}`}
+                          className={`rounded-full px-2.5 py-0.5 text-xs font-black shadow-sm ${theme.badge}`}
                         >
                           {completedCount}/{topic.lessons.length} bài
                         </span>
                       </div>
 
-                      <div className="mt-2">
-                        <h3 className="ds-zone-title">{topic.title}</h3>
-                        <p className="ds-zone-sub">{topic.subtitle}</p>
+                      <div className="mt-2 position-relative d-flex align-items-end justify-content-between gap-2 w-100">
+                        <div className="min-w-0">
+                          <h3 className="ds-zone-title">{topic.title}</h3>
+                          <p className="ds-zone-sub">{topic.subtitle}</p>
+                        </div>
+                        <span className="d-none d-lg-inline-flex shrink-0 rounded-full bg-white/25 px-2.5 py-1 text-[11px] font-black text-white backdrop-blur-sm">
+                          Chơi ▶
+                        </span>
                       </div>
                     </motion.button>
                   </div>

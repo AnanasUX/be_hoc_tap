@@ -101,8 +101,17 @@ export function ViewportStage({ children }: ViewportStageProps) {
 
   return (
     <div className="ds-viewport-root">
-      {/* Bootstrap + Design System Stage Container */}
+      {/* Bootstrap + Storybook Design System Stage Container */}
       <div className="ds-stage-shell">
+        {/* Subtle decorative clouds & meadow accents (never block pointer or cause overflow) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden z-0"
+        >
+          <div className="absolute -top-6 left-8 w-28 h-12 rounded-full bg-white/60 blur-[1px]" />
+          <div className="absolute top-6 right-16 w-36 h-12 rounded-full bg-white/55 blur-[1px]" />
+          <div className="absolute -bottom-8 left-0 right-0 h-14 bg-gradient-to-t from-emerald-200/35 to-transparent" />
+        </div>
         {children}
       </div>
 
