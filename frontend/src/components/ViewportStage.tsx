@@ -49,12 +49,13 @@ export function FullscreenToggle() {
       onClick={toggleFullscreen}
       aria-label={isFullscreen ? "Thoát toàn màn hình" : "Toàn màn hình"}
       title={isFullscreen ? "Thoát toàn màn hình" : "Toàn màn hình 16:9"}
-      className="toy-btn p-2.5 sm:p-3 rounded-2xl border-b-4 bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-300 cursor-pointer"
+      className="bvh-btn-surface d-flex align-items-center justify-content-center p-2"
+      style={{ width: "40px", height: "40px" }}
     >
       {isFullscreen ? (
-        <Minimize2 className="w-5 h-5" />
+        <Minimize2 className="w-4 h-4" />
       ) : (
-        <Maximize2 className="w-5 h-5" />
+        <Maximize2 className="w-4 h-4" />
       )}
     </button>
   );
@@ -101,17 +102,8 @@ export function ViewportStage({ children }: ViewportStageProps) {
 
   return (
     <div className="ds-viewport-root">
-      {/* Bootstrap + Storybook Design System Stage Container */}
+      {/* Bootstrap + Figma Design System Stage Container */}
       <div className="ds-stage-shell">
-        {/* Subtle decorative clouds & meadow accents (never block pointer or cause overflow) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 overflow-hidden z-0"
-        >
-          <div className="absolute -top-6 left-8 w-28 h-12 rounded-full bg-white/60 blur-[1px]" />
-          <div className="absolute top-6 right-16 w-36 h-12 rounded-full bg-white/55 blur-[1px]" />
-          <div className="absolute -bottom-8 left-0 right-0 h-14 bg-gradient-to-t from-emerald-200/35 to-transparent" />
-        </div>
         {children}
       </div>
 

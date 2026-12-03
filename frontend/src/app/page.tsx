@@ -2,18 +2,11 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import {
-  ArrowLeft,
-  CheckCircle2,
-  Lock,
-  Sparkles,
-  Volume2,
-  VolumeX,
-} from "lucide-react";
+import { Volume2, VolumeX } from "lucide-react";
 import { GameEngine } from "@/components/GameEngine";
-import { Mascot } from "@/components/Mascot";
 import { ParentModal } from "@/components/ParentModal";
 import { FullscreenToggle } from "@/components/ViewportStage";
+import { generateCompanionReply } from "@/lib/aiCompanion";
 import {
   fetchParentSettings,
   fetchProgress,
@@ -24,7 +17,6 @@ import {
   updateStudent,
 } from "@/lib/api";
 import { audioEngine } from "@/lib/audioEngine";
-import { generateCompanionReply } from "@/lib/aiCompanion";
 import {
   DEFAULT_PARENT_SETTINGS,
   DEFAULT_STUDENT,
@@ -34,52 +26,33 @@ import {
   LearningTopic,
   Lesson,
   LessonProgress,
-  MascotState,
   ParentSettings,
   StudentProfile,
 } from "@/lib/types";
 
-const ZONE_THEMES: Record<
-  string,
-  { bg: string; border: string; badge: string; emoji: string }
-> = {
-  sunny: {
-    bg: "from-amber-300 to-amber-400",
-    border: "border-amber-600",
-    badge: "bg-amber-100 text-amber-900",
-    emoji: "🔤",
-  },
-  meadow: {
-    bg: "from-emerald-300 to-emerald-400",
-    border: "border-emerald-600",
-    badge: "bg-emerald-100 text-emerald-900",
-    emoji: "🐾",
-  },
-  berry: {
-    bg: "from-rose-300 to-rose-400",
-    border: "border-rose-600",
-    badge: "bg-rose-100 text-rose-900",
-    emoji: "🍓",
-  },
-  sky: {
-    bg: "from-sky-300 to-sky-400",
-    border: "border-sky-600",
-    badge: "bg-sky-100 text-sky-900",
-    emoji: "🎶",
-  },
-  lavender: {
-    bg: "from-violet-300 to-violet-400",
-    border: "border-violet-600",
-    badge: "bg-violet-100 text-violet-900",
-    emoji: "📖",
-  },
-};
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
-const AVATAR_EMOJI: Record<string, string> = {
-  bunny: "🐰",
-  cat: "🐱",
-  bear: "🐻",
-  penguin: "🐧",
+const WORLD_ASSETS: Record<string, { img: string; shortDesc: string }> = {
+  "vuon-chu-cai": {
+    img: `${BASE_PATH}/figma/world-vuon-chu-cai.png`,
+    shortDesc: "Nhận mặt chữ",
+  },
+  "the-gioi-con-vat": {
+    img: `${BASE_PATH}/figma/world-the-gioi-con-vat.png`,
+    shortDesc: "Nghe và gọi tên",
+  },
+  "khu-vuon-tu-ngu": {
+    img: `${BASE_PATH}/figma/world-khu-vuon-tu-ngu.png`,
+    shortDesc: "Nhặt và phân nhóm",
+  },
+  "ngoi-nha-dau-thanh": {
+    img: `${BASE_PATH}/figma/world-ngoi-nha-dau-thanh.png`,
+    shortDesc: "Nghe và ghép dấu",
+  },
+  "goc-ke-chuyen": {
+    img: `${BASE_PATH}/figma/world-goc-ke-chuyen.png`,
+    shortDesc: "Chọn đoạn tiếp theo",
+  },
 };
 
 export default function HomePage() {
@@ -90,12 +63,14 @@ export default function HomePage() {
     DEFAULT_PARENT_SETTINGS
   );
 
+  const [viewMode, setViewMode] = useState<"home" | "world_map">("home");
   const [selectedTopic, setSelectedTopic] = useState<LearningTopic | null>(
     null
   );
   const [activeLesson, setActiveLesson] = useState<Lesson | null>(null);
-  const [mascotState, setMascotState] = useState<MascotState>("idle");
-  const [mascotSpeech, setMascotSpeech] = useState<string>("");
+  const [greetingText, setGreetingText] = useState<string>(
+    "Hôm nay bé muốn khám phá gì?"
+  );
   const [soundOn, setSoundOn] = useState(true);
   const [parentOpen, setParentOpen] = useState(false);
 
@@ -132,15 +107,13 @@ export default function HomePage() {
 
   const handleMascotGreet = async () => {
     audioEngine.playTap();
-    setMascotState("thinking");
     const reply = await generateCompanionReply({
       mode: "playful_chat",
       studentName: student.name,
       ageGroup: student.age_group_code,
     });
-    setMascotSpeech(reply.text);
-    setMascotState("happy");
-    audioEngine.speak(reply.text, () => setMascotState("idle"));
+    setGreetingText(reply.text);
+    audioEngine.speak(reply.text);
   };
 
   const handleSelectTopic = (topic: LearningTopic) => {
@@ -152,6 +125,36 @@ export default function HomePage() {
   const handleStartLesson = (lesson: Lesson) => {
     audioEngine.playTap();
     setActiveLesson(lesson);
+  };
+
+  const handleOpenMathIsland = () => {
+    audioEngine.playTap();
+    const wordTopic = topics.find((t) => t.slug === "khu-vuon-tu-ngu") || topics[2];
+    const mathLesson =
+      wordTopic?.lessons.find((l) => l.slug === "toan-tu-duy-iq") ||
+      wordTopic?.lessons[wordTopic.lessons.length - 1];
+    if (wordTopic && mathLesson) {
+      setSelectedTopic(wordTopic);
+      setActiveLesson(mathLesson);
+    }
+  };
+
+  const handleContinueLearning = () => {
+    audioEngine.playTap();
+    for (const t of topics) {
+      const next = t.lessons.find(
+        (l) => !progress.some((p) => p.lesson_id === l.id && p.completed)
+      );
+      if (next) {
+        setSelectedTopic(t);
+        setActiveLesson(next);
+        return;
+      }
+    }
+    if (topics[0]?.lessons[0]) {
+      setSelectedTopic(topics[0]);
+      setActiveLesson(topics[0].lessons[0]);
+    }
   };
 
   const handleCompleteLesson = async (lessonId: number, starsEarned: number) => {
@@ -178,49 +181,94 @@ export default function HomePage() {
   const isLessonCompleted = (lessonId: number) =>
     progress.some((p) => p.lesson_id === lessonId && p.completed);
 
+  // If playing a lesson, render GameEngine directly in full stage
+  if (activeLesson) {
+    return (
+      <div
+        className="d-flex flex-column flex-grow-1 min-h-0 h-100 overflow-hidden"
+        style={{ background: "var(--bvh-bg-warm)", gridRow: "1 / -1" }}
+      >
+        <GameEngine
+          lesson={activeLesson}
+          ageGroup={student.age_group_code}
+          onComplete={handleCompleteLesson}
+          onExit={() => setActiveLesson(null)}
+          onPlayNextLesson={handlePlayNextLesson}
+        />
+      </div>
+    );
+  }
+
   return (
-    <div className="d-flex flex-column flex-grow-1 overflow-hidden">
-      {/* Design System Header */}
+    <div
+      className="d-flex flex-column flex-grow-1 min-h-0 overflow-hidden"
+      style={{
+        background: selectedTopic ? "var(--bvh-bg-warm)" : "var(--bvh-bg-home)",
+      }}
+    >
+      {/* Top Navigation Bar (Figma A01 / A02 / A03) */}
       <header className="ds-header">
         <div className="container-fluid px-1 px-md-2 d-flex flex-nowrap align-items-center justify-content-between gap-2">
-          {/* Logo */}
-          <button
-            type="button"
-            onClick={() => {
-              audioEngine.playTap();
-              setActiveLesson(null);
-              setSelectedTopic(null);
-            }}
-            className="d-flex align-items-center gap-2 border-0 bg-transparent p-0 text-start cursor-pointer"
-          >
-            <span className="d-flex align-items-center justify-content-center w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-400 text-xl shadow-sm border-b-4 border-orange-600">
-              🌈
-            </span>
-            <div>
-              <h1 className="m-0 text-sm sm:text-xl font-black tracking-tight text-[#2B2D42] leading-none whitespace-nowrap">
+          <div className="d-flex align-items-center gap-2 shrink-0">
+            {(selectedTopic || viewMode === "world_map") && (
+              <button
+                type="button"
+                aria-label="Quay lại"
+                onClick={() => {
+                  audioEngine.playTap();
+                  if (selectedTopic) {
+                    setSelectedTopic(null);
+                  } else {
+                    setViewMode("home");
+                  }
+                }}
+                className="bvh-btn-surface d-flex align-items-center justify-content-center"
+                style={{ width: "40px", height: "40px", fontSize: "16px" }}
+              >
+                ←
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                audioEngine.playTap();
+                setSelectedTopic(null);
+                setViewMode("home");
+              }}
+              className="d-flex align-items-center gap-2 border-0 bg-transparent p-0 text-start cursor-pointer"
+            >
+              <span className="text-2xl leading-none">🌈</span>
+              <span
+                className="font-black tracking-tight whitespace-nowrap"
+                style={{ color: "var(--bvh-text)", fontSize: "clamp(1rem, 1.5vw, 1.25rem)" }}
+              >
                 BÉ VUI HỌC
-              </h1>
-              <span className="text-[11px] font-bold text-amber-600 d-none d-md-inline">
-                Thế giới khám phá tiếng Việt
               </span>
-            </div>
-          </button>
+            </button>
+          </div>
 
-          {/* Child Avatar, Rewards & Controls */}
-          <div className="d-flex align-items-center gap-2">
-            <div className="d-flex align-items-center gap-2 bg-amber-50 border-2 border-amber-200 rounded-full px-3 py-1">
-              <span className="text-lg sm:text-xl">
-                {AVATAR_EMOJI[student.avatar] || "🐰"}
-              </span>
-              <span className="font-extrabold text-sm text-slate-800 d-none d-md-inline">
-                {student.name}
-              </span>
-              <span className="text-amber-600 font-black text-sm">
-                ⭐ {student.stars}
-              </span>
-              <span className="text-rose-500 font-black text-sm d-none d-sm-inline">
-                🌸 {student.flowers}
-              </span>
+          <div className="d-flex flex-nowrap align-items-center gap-1.5 sm:gap-2 shrink-0">
+            {/* Star Counter */}
+            <div
+              className="d-flex align-items-center gap-1 px-2.5 py-1.5 font-black text-xs sm:text-sm"
+              style={{
+                background: "var(--bvh-gold-soft)",
+                border: "1px solid var(--bvh-gold-border)",
+                borderRadius: "20px",
+                color: "var(--bvh-text)",
+              }}
+            >
+              <span style={{ color: "#a36a03" }}>★</span>
+              <span>{student.stars}</span>
+            </div>
+
+            {/* Flower Counter */}
+            <div
+              className="bvh-btn-surface d-none d-sm-flex align-items-center gap-1 px-2.5 py-1.5 text-xs sm:text-sm"
+              style={{ height: "38px" }}
+            >
+              <span>✿</span>
+              <span>{student.flowers}</span>
             </div>
 
             {/* Sound Toggle */}
@@ -228,31 +276,48 @@ export default function HomePage() {
               type="button"
               onClick={toggleSound}
               aria-label={soundOn ? "Tắt âm thanh" : "Bật âm thanh"}
-              className={`ds-toy-btn p-2.5 border-0 border-b-4 ${
-                soundOn
-                  ? "bg-sky-400 text-white border-sky-600"
-                  : "bg-slate-200 text-slate-600 border-slate-400"
-              }`}
+              className="bvh-btn-surface d-flex align-items-center justify-content-center"
+              style={{
+                width: "40px",
+                height: "40px",
+                background: soundOn ? "var(--bvh-sky)" : "#f1f5f9",
+                borderColor: soundOn ? "#bae6fd" : "var(--bvh-line)",
+              }}
             >
               {soundOn ? (
-                <Volume2 className="w-5 h-5" />
+                <Volume2 className="w-4 h-4" />
               ) : (
-                <VolumeX className="w-5 h-5" />
+                <VolumeX className="w-4 h-4" />
               )}
             </button>
 
-            {/* Fullscreen Toggle */}
             <FullscreenToggle />
 
-            {/* Parent Gate Button */}
+            {/* Home button when inside sub-pages */}
+            {(selectedTopic || viewMode === "world_map") && (
+              <button
+                type="button"
+                onClick={() => {
+                  audioEngine.playTap();
+                  setSelectedTopic(null);
+                  setViewMode("home");
+                }}
+                className="bvh-btn-surface px-3 py-1.5 text-xs sm:text-sm d-none d-sm-flex align-items-center gap-1"
+                style={{ height: "40px" }}
+              >
+                ⌂ Trang chủ
+              </button>
+            )}
+
+            {/* Parent / CMS Button */}
             <button
               type="button"
               onClick={() => setParentOpen(true)}
               aria-label="Khu vực phụ huynh"
-              className="ds-toy-btn d-flex align-items-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs sm:text-sm border-0 border-b-4 border-slate-300"
+              className="bvh-btn-surface px-3 py-1.5 text-xs sm:text-sm"
+              style={{ height: "40px" }}
             >
-              <Lock className="w-4 h-4" />
-              <span className="d-none d-sm-inline">Phụ huynh</span>
+              Phụ huynh
             </button>
           </div>
         </div>
@@ -260,39 +325,94 @@ export default function HomePage() {
 
       {/* Main Content */}
       <main className="ds-main-area">
-        {activeLesson ? (
-          <GameEngine
-            lesson={activeLesson}
-            ageGroup={student.age_group_code}
-            onComplete={handleCompleteLesson}
-            onExit={() => setActiveLesson(null)}
-            onPlayNextLesson={handlePlayNextLesson}
-          />
-        ) : selectedTopic ? (
-          /* LEARNING WORLD MAP FOR SELECTED TOPIC (Bootstrap Grid) */
-          <div className="container-fluid px-3 px-md-4 py-3 d-flex flex-column flex-grow-1">
-            <div className="d-flex align-items-center gap-3 mb-3">
-              <button
-                type="button"
-                onClick={() => {
-                  audioEngine.playTap();
-                  setSelectedTopic(null);
-                }}
-                className="ds-toy-btn d-flex align-items-center gap-2 bg-white px-3 py-2 font-black text-sm sm:text-base border-2 border-slate-200 border-b-4 shadow-sm"
-              >
-                <ArrowLeft className="w-5 h-5 text-sky-500" />
-                Trang chủ
-              </button>
-              <div>
-                <h2 className="m-0 text-lg sm:text-2xl font-black text-[#2B2D42]">
-                  {selectedTopic.title}
-                </h2>
-                <p className="m-0 text-xs sm:text-sm font-bold text-slate-600">
-                  {selectedTopic.subtitle}
-                </p>
+        {selectedTopic ? (
+          /* A03 · GIỚI THIỆU THẾ GIỚI & DANH SÁCH BÀI HỌC */
+          <div className="container-fluid px-3 px-md-4 py-2 py-md-3 d-flex flex-column flex-grow-1 gap-2 gap-md-3">
+            <div className="row g-2 g-md-3 align-items-stretch">
+              <div className="col-12 col-md-7 d-flex">
+                <div
+                  className="w-100 d-flex flex-column justify-content-center p-3 p-md-4"
+                  style={{
+                    background: "var(--bvh-leaf)",
+                    borderRadius: "22px",
+                  }}
+                >
+                  <span
+                    className="font-extrabold uppercase"
+                    style={{ fontSize: "11px", color: "var(--bvh-primary)" }}
+                  >
+                    THẾ GIỚI 0{selectedTopic.sort_order} / TIẾNG VIỆT
+                  </span>
+                  <h2
+                    className="m-0 font-black mt-1"
+                    style={{
+                      color: "var(--bvh-text)",
+                      fontSize: "clamp(1.35rem, 2.5vw, 2.2rem)",
+                    }}
+                  >
+                    {selectedTopic.title}
+                  </h2>
+                  <p
+                    className="m-0 font-bold mt-1"
+                    style={{
+                      color: "var(--bvh-muted)",
+                      fontSize: "clamp(0.82rem, 1.2vw, 1rem)",
+                    }}
+                  >
+                    {selectedTopic.subtitle}
+                  </p>
+                  <div
+                    className="mt-2 font-extrabold text-xs sm:text-sm"
+                    style={{ color: "var(--bvh-primary)" }}
+                  >
+                    ★{" "}
+                    {
+                      selectedTopic.lessons.filter((l) =>
+                        isLessonCompleted(l.id)
+                      ).length
+                    }{" "}
+                    / {selectedTopic.lessons.length} bài đã hoàn thành
+                  </div>
+                </div>
+              </div>
+
+              <div className="col-12 col-md-5 d-none d-md-flex">
+                <div
+                  className="w-100 position-relative overflow-hidden"
+                  style={{ borderRadius: "20px", minHeight: "155px" }}
+                >
+                  <img
+                    src={`${BASE_PATH}/figma/san-choi-chu-cai.png`}
+                    alt={selectedTopic.title}
+                    className="w-100 h-100 object-cover"
+                    style={{ position: "absolute", inset: 0 }}
+                  />
+                  <div
+                    className="position-relative d-flex align-items-center justify-content-center gap-3 h-100 p-3"
+                    style={{ zIndex: 2 }}
+                  >
+                    <img
+                      src={`${BASE_PATH}/figma/tho-may-avatar.svg`}
+                      alt="Thỏ Mây"
+                      width={76}
+                      height={76}
+                    />
+                    <div
+                      className="px-3 py-2 font-black text-2xl shadow-sm"
+                      style={{
+                        background: "var(--bvh-accent)",
+                        color: "var(--bvh-text)",
+                        borderRadius: "16px",
+                      }}
+                    >
+                      {selectedTopic.lessons[0]?.badge_label || "A a"}
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
 
+            {/* Lesson Selection Grid */}
             <div className="row g-2 g-md-3 flex-grow-1 align-content-start">
               {selectedTopic.lessons.map((lesson, idx) => {
                 const completed = isLessonCompleted(lesson.id);
@@ -300,12 +420,12 @@ export default function HomePage() {
                   <div key={lesson.id} className="col-6 col-sm-3 d-flex">
                     <motion.button
                       type="button"
-                      initial={{ opacity: 0, y: 12 }}
+                      initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: idx * 0.05 }}
+                      transition={{ delay: idx * 0.04 }}
                       whileHover={{ scale: 1.02 }}
                       onClick={() => handleStartLesson(lesson)}
-                      className={`ds-toy-btn ds-lesson-card position-relative ${
+                      className={`ds-lesson-card position-relative ${
                         completed ? "ds-lesson-card--done" : ""
                       }`}
                     >
@@ -314,11 +434,22 @@ export default function HomePage() {
                           ✓ Xong
                         </span>
                       )}
-                      <span className="text-4xl sm:text-5xl mb-2">{lesson.icon_emoji}</span>
-                      <span className="text-base sm:text-xl font-black text-[#2B2D42]">
+                      <span className="text-3xl sm:text-4xl mb-1">
+                        {lesson.icon_emoji}
+                      </span>
+                      <span
+                        className="font-black text-sm sm:text-base text-center"
+                        style={{ color: "var(--bvh-text)" }}
+                      >
                         {lesson.title}
                       </span>
-                      <span className="mt-1.5 badge rounded-pill bg-amber-100 text-amber-800 font-extrabold px-3 py-1">
+                      <span
+                        className="mt-1 px-2.5 py-0.5 rounded-full font-extrabold text-[11px]"
+                        style={{
+                          background: "var(--bvh-gold-soft)",
+                          color: "var(--bvh-text)",
+                        }}
+                      >
                         {lesson.badge_label}
                       </span>
                     </motion.button>
@@ -327,103 +458,332 @@ export default function HomePage() {
               })}
             </div>
           </div>
-        ) : (
-          /* HOME SCREEN – BOOTSTRAP 12-COL DESIGN SYSTEM */
-          <div className="container-fluid px-3 px-md-4 py-2 py-md-3 d-flex flex-column flex-grow-1 gap-2 gap-md-3">
-            {/* Welcome Banner */}
-            <div className="ds-banner d-flex align-items-center justify-content-between gap-3">
-              <div className="d-flex align-items-center gap-3 min-w-0">
-                <Mascot
-                  state={mascotState}
-                  size="sm"
-                  speechBubble={mascotSpeech || undefined}
-                  onClick={handleMascotGreet}
-                />
-                <div className="min-w-0">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 text-amber-800 font-extrabold text-[11px] px-2.5 py-0.5 mb-1">
-                    <Sparkles className="w-3 h-3" />
-                    Chế độ {student.age_group_code} tuổi
-                  </span>
-                  <h2 className="m-0 font-black text-[#2B2D42]" style={{ fontSize: "var(--ds-title-lg)" }}>
-                    Chào {student.name}! Hôm nay mình chơi gì nhỉ?
-                  </h2>
-                  <p className="m-0 text-slate-600 font-bold d-none d-md-block" style={{ fontSize: "var(--ds-body-sm)" }}>
-                    Chạm vào một khu vườn bên dưới để bắt đầu khám phá nhé!
-                  </p>
-                </div>
+        ) : viewMode === "world_map" ? (
+          /* A02 · BẢN ĐỒ THẾ GIỚI */
+          <div className="container-fluid px-3 px-md-4 py-2 d-flex flex-column flex-grow-1 gap-2">
+            <div>
+              <span
+                className="font-extrabold uppercase"
+                style={{ fontSize: "11px", color: "var(--bvh-purple)" }}
+              >
+                BẢN ĐỒ KHÁM PHÁ
+              </span>
+              <h2
+                className="m-0 font-black"
+                style={{
+                  color: "var(--bvh-text-purple)",
+                  fontSize: "clamp(1.2rem, 2vw, 1.85rem)",
+                }}
+              >
+                Bản đồ của bé
+              </h2>
+              <p
+                className="m-0 font-bold text-xs sm:text-sm"
+                style={{ color: "var(--bvh-muted-purple)" }}
+              >
+                Chạm vào một thế giới hoặc thử nhiệm vụ mới.
+              </p>
+            </div>
+
+            <div className="row g-2 g-md-3 flex-grow-1 align-content-stretch">
+              {topics.map((topic) => {
+                const asset = WORLD_ASSETS[topic.slug];
+                return (
+                  <div key={topic.id} className="col-6 col-sm-3 d-flex">
+                    <button
+                      type="button"
+                      onClick={() => handleSelectTopic(topic)}
+                      className="ds-zone-card flex-row justify-content-start gap-2 gap-md-3"
+                    >
+                      <img
+                        src={asset?.img || `${BASE_PATH}/figma/world-vuon-chu-cai.png`}
+                        alt={topic.title}
+                        width={54}
+                        height={54}
+                        className="rounded-xl object-cover shrink-0"
+                      />
+                      <div className="min-w-0">
+                        <div
+                          className="font-extrabold text-xs sm:text-sm"
+                          style={{ color: "var(--bvh-text-purple)" }}
+                        >
+                          {topic.title}
+                        </div>
+                        <div
+                          className="font-bold text-[11px] sm:text-xs"
+                          style={{ color: "var(--bvh-muted-purple)" }}
+                        >
+                          {asset?.shortDesc || topic.subtitle}
+                        </div>
+                      </div>
+                    </button>
+                  </div>
+                );
+              })}
+
+              {/* Đảo toán học */}
+              <div className="col-6 col-sm-4 d-flex">
+                <button
+                  type="button"
+                  onClick={handleOpenMathIsland}
+                  className="ds-zone-card flex-row justify-content-start gap-2 gap-md-3"
+                >
+                  <img
+                    src={`${BASE_PATH}/figma/world-dao-toan-hoc.png`}
+                    alt="Đảo toán học"
+                    width={54}
+                    height={54}
+                    className="rounded-xl object-cover shrink-0"
+                  />
+                  <div className="min-w-0">
+                    <div
+                      className="font-extrabold text-xs sm:text-sm"
+                      style={{ color: "var(--bvh-text-purple)" }}
+                    >
+                      Đảo toán học
+                    </div>
+                    <div
+                      className="font-bold text-[11px] sm:text-xs"
+                      style={{ color: "var(--bvh-purple)" }}
+                    >
+                      Thử thách mới
+                    </div>
+                  </div>
+                </button>
               </div>
 
+              {/* Xưởng khám phá */}
+              <div className="col-6 col-sm-4 d-flex">
+                <div
+                  className="ds-zone-card flex-row justify-content-start gap-2 gap-md-3"
+                  style={{ opacity: 0.85, cursor: "default" }}
+                >
+                  <img
+                    src={`${BASE_PATH}/figma/world-xuong-kham-pha.png`}
+                    alt="Xưởng khám phá"
+                    width={54}
+                    height={54}
+                    className="rounded-xl object-cover shrink-0"
+                  />
+                  <div className="min-w-0">
+                    <div
+                      className="font-extrabold text-xs sm:text-sm"
+                      style={{ color: "var(--bvh-text-purple)" }}
+                    >
+                      Xưởng khám phá
+                    </div>
+                    <div
+                      className="font-bold text-[11px] sm:text-xs"
+                      style={{ color: "var(--bvh-muted-purple)" }}
+                    >
+                      Sắp có
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : (
+          /* A01 · TRANG CHỦ (EXACT FIGMA STRUCTURE) */
+          <div className="container-fluid px-3 px-md-4 py-1 py-md-2 d-flex flex-column flex-grow-1 gap-2">
+            {/* Greeting Strip */}
+            <div className="bvh-greeting-strip d-flex align-items-center justify-content-between gap-2 shrink-0">
               <button
                 type="button"
                 onClick={handleMascotGreet}
-                className="ds-toy-btn shrink-0 d-flex align-items-center gap-1.5 bg-gradient-to-b from-sky-400 to-sky-500 text-white font-black text-xs sm:text-sm px-3.5 py-2 border-0 border-b-4 border-sky-700 shadow-sm"
+                className="d-flex align-items-center gap-2 border-0 bg-transparent p-0 text-start cursor-pointer min-w-0"
               >
-                <Sparkles className="w-4 h-4" />
-                <span className="d-none d-md-inline">Trò chuyện cùng Thỏ Mây</span>
-                <span className="d-md-none">Trò chuyện</span>
+                <span
+                  className="d-flex align-items-center justify-center rounded-full shrink-0"
+                  style={{
+                    width: "44px",
+                    height: "44px",
+                    background: "var(--bvh-purple-soft)",
+                  }}
+                >
+                  <img
+                    src={`${BASE_PATH}/figma/tho-may-avatar.svg`}
+                    alt="Thỏ Mây"
+                    width={36}
+                    height={36}
+                  />
+                </span>
+                <div className="min-w-0">
+                  <div
+                    className="font-black leading-tight"
+                    style={{
+                      color: "var(--bvh-text-purple)",
+                      fontSize: "clamp(0.95rem, 1.5vw, 1.35rem)",
+                    }}
+                  >
+                    Chào {student.name}!
+                  </div>
+                  <div
+                    className="font-bold text-xs truncate"
+                    style={{ color: "var(--bvh-muted-purple)" }}
+                  >
+                    {greetingText}
+                  </div>
+                </div>
+              </button>
+
+              <span
+                className="d-none d-sm-inline-flex px-2.5 py-1 rounded-full font-extrabold text-[11px] shrink-0"
+                style={{
+                  background: "var(--bvh-purple-soft)",
+                  color: "var(--bvh-purple)",
+                }}
+              >
+                Chế độ {student.age_group_code} tuổi
+              </span>
+            </div>
+
+            {/* Hero Mission Card (Kho báu Đảo toán học + 3D Thỏ Mây) */}
+            <div className="bvh-hero-card row g-0 align-items-center shrink-0">
+              <div className="bvh-hero-body col-8 col-sm-7 p-3 p-md-4 d-flex flex-column justify-content-center gap-1 gap-md-2">
+                <span
+                  className="font-extrabold uppercase"
+                  style={{ fontSize: "11px", color: "var(--bvh-purple)" }}
+                >
+                  ✦ NHIỆM VỤ CÙNG THỎ MÂY
+                </span>
+                <h2
+                  className="m-0 font-black leading-tight"
+                  style={{
+                    color: "var(--bvh-text-purple)",
+                    fontSize: "clamp(1.1rem, 2.3vw, 2rem)",
+                  }}
+                >
+                  Kho báu Đảo toán học
+                </h2>
+                <p
+                  className="m-0 font-bold d-none d-sm-block"
+                  style={{
+                    color: "var(--bvh-muted-purple)",
+                    fontSize: "clamp(0.78rem, 1.1vw, 0.95rem)",
+                  }}
+                >
+                  Đếm vỏ sò, tìm quy luật và mở rương!
+                </p>
+                <div className="d-flex flex-wrap gap-2 mt-1">
+                  <button
+                    type="button"
+                    onClick={handleOpenMathIsland}
+                    className="bvh-btn-primary px-3 py-1.5 sm:py-2 text-xs sm:text-sm"
+                  >
+                    Mở thử thách →
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      audioEngine.playTap();
+                      setViewMode("world_map");
+                    }}
+                    className="bvh-btn-surface px-3 py-1.5 sm:py-2 text-xs sm:text-sm"
+                  >
+                    Bản đồ
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleContinueLearning}
+                    className="bvh-btn-surface px-3 py-1.5 sm:py-2 text-xs sm:text-sm d-none d-sm-inline-flex align-items-center gap-1"
+                  >
+                    ▶ Chơi tiếp
+                  </button>
+                </div>
+              </div>
+
+              <div className="col-4 col-sm-5 d-flex align-items-center justify-content-end pe-2 pe-md-4">
+                <img
+                  src={`${BASE_PATH}/figma/hero-tho-may.png`}
+                  alt="Thỏ Mây và Kho báu"
+                  className="bvh-hero-img object-contain"
+                  style={{
+                    maxHeight: "clamp(96px, 23dvh, 195px)",
+                    width: "auto",
+                  }}
+                />
+              </div>
+            </div>
+
+            {/* Section Header: Chọn một thế giới + Xem bản đồ */}
+            <div className="d-flex align-items-center justify-content-between shrink-0">
+              <h3
+                className="m-0 font-black"
+                style={{
+                  color: "var(--bvh-text-purple)",
+                  fontSize: "clamp(0.95rem, 1.6vw, 1.45rem)",
+                }}
+              >
+                Chọn một thế giới
+              </h3>
+              <button
+                type="button"
+                onClick={() => {
+                  audioEngine.playTap();
+                  setViewMode("world_map");
+                }}
+                className="px-3 py-1 rounded-full font-extrabold text-xs sm:text-sm border cursor-pointer"
+                style={{
+                  background: "var(--bvh-purple-soft)",
+                  borderColor: "var(--bvh-purple-border)",
+                  color: "var(--bvh-purple)",
+                }}
+              >
+                Xem bản đồ →
               </button>
             </div>
 
-            {/* 5 Discovery Zones – Glossy 3D Storybook Cards */}
-            <div className="row g-2 g-md-3 flex-grow-1">
+            {/* 5 World Cards Row */}
+            <div className="row g-2 flex-grow-1 align-items-stretch">
               {topics.map((topic, idx) => {
-                const theme =
-                  ZONE_THEMES[topic.color_theme] || ZONE_THEMES.sunny;
-                const completedCount = topic.lessons.filter((l) =>
-                  isLessonCompleted(l.id)
-                ).length;
-
+                const asset = WORLD_ASSETS[topic.slug];
                 const colClass =
                   topics.length === 5
-                    ? idx < 3
-                      ? "col-12 col-sm-4 col-lg-4 d-flex"
-                      : "col-12 col-sm-6 col-lg-6 d-flex"
-                    : "col-12 col-sm-6 col-lg-4 d-flex";
-
-                const variantClass = `ds-zone-card--${
-                  ["sunny", "meadow", "berry", "sky", "lavender"].includes(topic.color_theme)
-                    ? topic.color_theme
-                    : "sunny"
-                }`;
+                    ? "col-6 col-sm d-flex"
+                    : "col-6 col-md d-flex";
 
                 return (
                   <div key={topic.id} className={colClass}>
                     <motion.button
                       type="button"
-                      initial={{ opacity: 0, scale: 0.96 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ delay: idx * 0.05 }}
-                      whileHover={{ scale: 1.015 }}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: idx * 0.04 }}
                       onClick={() => handleSelectTopic(topic)}
-                      className={`ds-toy-btn ds-zone-card ${variantClass}`}
+                      className="ds-zone-card"
                     >
-                      {/* Watermark Emoji */}
-                      <span
-                        aria-hidden="true"
-                        className="position-absolute bottom-0 end-0 pe-2 pb-1 text-6xl sm:text-7xl opacity-15 pointer-events-none select-none"
-                      >
-                        {theme.emoji}
-                      </span>
-
-                      <div className="d-flex align-items-center justify-content-between w-100 gap-2 position-relative">
-                        <span className="ds-zone-icon-bubble text-2xl sm:text-3xl lg:text-4xl drop-shadow">
-                          {theme.emoji}
-                        </span>
-                        <span
-                          className={`rounded-full px-2.5 py-0.5 text-xs font-black shadow-sm ${theme.badge}`}
+                      <img
+                        src={
+                          asset?.img ||
+                          `${BASE_PATH}/figma/world-vuon-chu-cai.png`
+                        }
+                        alt={topic.title}
+                        className="rounded-xl object-cover shrink-0 mb-md-1"
+                        style={{
+                          width: "clamp(42px, 6vw, 84px)",
+                          height: "clamp(38px, 5vw, 64px)",
+                        }}
+                      />
+                      <div className="w-100 min-w-0">
+                        <div
+                          className="font-black leading-tight"
+                          style={{
+                            color: "var(--bvh-text-purple)",
+                            fontSize: "clamp(0.75rem, 1.05vw, 0.95rem)",
+                          }}
                         >
-                          {completedCount}/{topic.lessons.length} bài
-                        </span>
-                      </div>
-
-                      <div className="mt-2 position-relative d-flex align-items-end justify-content-between gap-2 w-100">
-                        <div className="min-w-0">
-                          <h3 className="ds-zone-title">{topic.title}</h3>
-                          <p className="ds-zone-sub">{topic.subtitle}</p>
+                          {topic.title}
                         </div>
-                        <span className="d-none d-lg-inline-flex shrink-0 rounded-full bg-white/25 px-2.5 py-1 text-[11px] font-black text-white backdrop-blur-sm">
-                          Chơi ▶
-                        </span>
+                        <div
+                          className="font-bold d-none d-md-block mt-0.5"
+                          style={{
+                            color: "var(--bvh-muted-purple)",
+                            fontSize: "clamp(0.68rem, 0.9vw, 0.8rem)",
+                          }}
+                        >
+                          {asset?.shortDesc || topic.subtitle}
+                        </div>
                       </div>
                     </motion.button>
                   </div>
@@ -434,7 +794,7 @@ export default function HomePage() {
         )}
       </main>
 
-      {/* Parent Area & CMS Modal */}
+      {/* Parent Area, Learning Resources & Supabase CMS Modal */}
       <ParentModal
         isOpen={parentOpen}
         onClose={() => setParentOpen(false)}

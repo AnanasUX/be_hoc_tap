@@ -1,58 +1,42 @@
 /* ============================================================================
- * BÉ VUI HỌC - STORYBOOK 2D CARTOON DESIGN SYSTEM
- * Fit-to-Screen Layout Engine + Glossy Tactile Toy UI (Mobile, Tablet & PC)
+ * BÉ VUI HỌC - FIGMA "Game-Minh" DESIGN SYSTEM
+ * Fit-to-Screen Landscape Layout Engine + Warm Storybook Tokens
  * ============================================================================ */
 
 :root {
-  /* Color Tokens */
-  --ds-bg-gradient: linear-gradient(180deg, #BAE6FD 0%, #E0F2FE 35%, #FFFBEB 72%, #DCFCE7 100%);
-  --ds-surface: #FFFFFF;
-  --ds-surface-glass: rgba(255, 255, 255, 0.92);
-  --ds-ink: #1E293B;
-  --ds-ink-muted: #475569;
-  --ds-border-soft: #E2E8F0;
+  /* Figma Color Tokens */
+  --bvh-bg-home: #fcfbfe;
+  --bvh-bg-warm: #fff9ea;
+  --bvh-surface: #ffffff;
+  --bvh-primary: #175e4c;
+  --bvh-purple: #6336bf;
+  --bvh-purple-from: #7041d1;
+  --bvh-purple-to: #8a52da;
+  --bvh-purple-soft: #f3edff;
+  --bvh-purple-border: #e8dff8;
+  --bvh-accent: #ffda69;
+  --bvh-gold-soft: #fff4d6;
+  --bvh-gold-border: #f7eac6;
+  --bvh-text: #183d33;
+  --bvh-text-purple: #25183d;
+  --bvh-muted: #486357;
+  --bvh-muted-purple: #60546f;
+  --bvh-line: #cdddce;
+  --bvh-leaf: #dff0d7;
+  --bvh-sky: #dff2fc;
+  --bvh-peach: #ffe5d9;
+  --bvh-lavender: #eae2fa;
 
-  /* Vibrant Kid-Friendly Zone Palettes */
-  --ds-sunny-from: #FBBF24;
-  --ds-sunny-to: #F97316;
-  --ds-sunny-lip: #C2410C;
-
-  --ds-meadow-from: #34D399;
-  --ds-meadow-to: #059669;
-  --ds-meadow-lip: #065F46;
-
-  --ds-berry-from: #FB7185;
-  --ds-berry-to: #E11D48;
-  --ds-berry-lip: #9F1239;
-
-  --ds-sky-from: #38BDF8;
-  --ds-sky-to: #0284C7;
-  --ds-sky-lip: #075985;
-
-  --ds-lavender-from: #A78BFA;
-  --ds-lavender-to: #7C3AED;
-  --ds-lavender-lip: #5B21B6;
-
-  /* Responsive Spacing & Geometry Tokens */
-  --ds-space-xs: clamp(0.25rem, 0.6vw, 0.5rem);
-  --ds-space-sm: clamp(0.45rem, 1vw, 0.85rem);
-  --ds-space-md: clamp(0.65rem, 1.4vw, 1.25rem);
-  --ds-gap: clamp(0.45rem, 1vw, 0.9rem);
+  /* Responsive Spacing & Geometry */
+  --ds-space-xs: clamp(0.25rem, 0.5vw, 0.5rem);
+  --ds-space-sm: clamp(0.4rem, 0.9vw, 0.75rem);
+  --ds-space-md: clamp(0.6rem, 1.3vw, 1.25rem);
   --ds-radius-sm: 14px;
-  --ds-radius-md: 20px;
-  --ds-radius-lg: clamp(20px, 2.2vw, 28px);
-  --ds-radius-pill: 9999px;
-  --ds-shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.06);
-  --ds-shadow-card: 0 10px 26px rgba(15, 23, 42, 0.1);
-  --ds-shadow-elevated: 0 18px 38px rgba(15, 23, 42, 0.16);
-
-  /* Responsive Typography & Control Tokens */
-  --ds-title-lg: clamp(1rem, 1.85vw, 1.6rem);
-  --ds-title-md: clamp(0.9rem, 1.45vw, 1.3rem);
-  --ds-body-sm: clamp(0.74rem, 1vw, 0.92rem);
-  --ds-btn-min-h: clamp(40px, 6dvh, 52px);
-  --ds-zone-min-h: clamp(82px, 19dvh, 162px);
-  --ds-option-min-h: clamp(78px, 18dvh, 150px);
+  --ds-radius-md: 18px;
+  --ds-radius-lg: clamp(18px, 2vw, 26px);
+  --ds-shadow-btn: 0 3px 0 rgba(23, 71, 54, 0.15);
+  --ds-shadow-card: 0 3px 8px rgba(83, 49, 120, 0.09);
+  --ds-shadow-shell: 0 18px 42px rgba(37, 24, 61, 0.12);
 }
 
 /* Safe-Area Aware Viewport Root */
@@ -60,7 +44,7 @@
   width: 100%;
   max-width: 100%;
   min-height: 100dvh;
-  background: var(--ds-bg-gradient);
+  background: linear-gradient(180deg, #f3edff 0%, #fcfbfe 45%, #fff9ea 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -71,7 +55,7 @@
     max(0.35rem, env(safe-area-inset-left));
 }
 
-/* Main Stage Shell: Storybook Window with Fit-to-Screen 2-Row Grid */
+/* Fit-to-Screen Stage Shell */
 .ds-stage-shell {
   position: relative;
   width: 100%;
@@ -80,15 +64,10 @@
   height: calc(100dvh - max(0.7rem, env(safe-area-inset-top) + env(safe-area-inset-bottom)));
   min-width: 0;
   min-height: 0;
-  background:
-    radial-gradient(circle at 12% 16%, rgba(254, 240, 138, 0.55) 0%, transparent 28%),
-    radial-gradient(circle at 88% 12%, rgba(186, 230, 253, 0.65) 0%, transparent 32%),
-    radial-gradient(circle at 50% 100%, rgba(187, 247, 208, 0.5) 0%, transparent 40%),
-    rgba(255, 253, 247, 0.88);
-  backdrop-filter: blur(12px);
-  border: 3px solid rgba(255, 255, 255, 0.95);
+  background: var(--bvh-bg-home);
+  border: 2px solid var(--bvh-purple-border);
   border-radius: var(--ds-radius-lg);
-  box-shadow: var(--ds-shadow-elevated), inset 0 2px 0 rgba(255, 255, 255, 0.9);
+  box-shadow: var(--ds-shadow-shell);
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   overflow: hidden;
@@ -110,24 +89,24 @@
   }
   .ds-stage-shell {
     height: 100dvh;
-    border-radius: 18px;
-    border-width: 2px;
+    border-radius: 16px;
+    border-width: 1px;
   }
+}
+
+.ds-stage-shell--warm {
+  background: var(--bvh-bg-warm);
 }
 
 /* Header */
 .ds-header {
-  background: rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(8px);
-  border-bottom: 2px solid #FDE68A;
-  box-shadow: 0 2px 10px rgba(245, 158, 11, 0.08);
+  background: transparent;
   padding: var(--ds-space-xs) var(--ds-space-md);
   flex-shrink: 0;
   min-width: 0;
   z-index: 20;
 }
 
-/* Scrollable Main Container */
 .ds-main-area {
   flex: 1 1 auto;
   min-height: 0;
@@ -140,176 +119,201 @@
   z-index: 10;
 }
 
-/* Tactile 3D Toy Button */
-.ds-toy-btn {
-  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, filter 0.16s ease;
-  border-radius: var(--ds-radius-md);
+/* Figma Tactile Buttons */
+.bvh-btn-primary {
+  background: linear-gradient(90deg, var(--bvh-purple-from), var(--bvh-purple-to));
+  border: 1px solid var(--bvh-purple);
+  color: #ffffff;
+  border-radius: 16px;
+  font-weight: 800;
+  box-shadow: var(--ds-shadow-btn);
+  transition: transform 0.14s ease, filter 0.14s ease;
   cursor: pointer;
 }
-
-.ds-toy-btn:hover {
-  transform: translateY(-3px);
-  filter: brightness(1.03);
+.bvh-btn-primary:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+}
+.bvh-btn-primary:active {
+  transform: translateY(2px);
 }
 
-.ds-toy-btn:active {
-  transform: translateY(3px) scale(0.985);
+.bvh-btn-teal {
+  background: var(--bvh-primary);
+  border: 1px solid var(--bvh-primary);
+  color: #ffffff;
+  border-radius: 14px;
+  font-weight: 800;
+  box-shadow: var(--ds-shadow-btn);
+  transition: transform 0.14s ease, filter 0.14s ease;
+  cursor: pointer;
+}
+.bvh-btn-teal:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+.bvh-btn-teal:active {
+  transform: translateY(2px);
 }
 
-/* Welcome Banner */
-.ds-banner {
-  background: linear-gradient(135deg, #FFFFFF 0%, #FFFBEB 55%, #F0F9FF 100%);
-  border: 2px solid #BAE6FD;
-  border-bottom: 4px solid #7DD3FC;
-  border-radius: var(--ds-radius-lg);
-  box-shadow: var(--ds-shadow-sm), inset 0 2px 0 rgba(255, 255, 255, 0.9);
-  padding: var(--ds-space-sm) var(--ds-space-md);
-  flex-shrink: 0;
+.bvh-btn-surface {
+  background: var(--bvh-surface);
+  border: 1px solid var(--bvh-purple-border);
+  color: var(--bvh-text-purple);
+  border-radius: 16px;
+  font-weight: 800;
+  box-shadow: var(--ds-shadow-card);
+  transition: transform 0.14s ease, background-color 0.14s ease;
+  cursor: pointer;
+}
+.bvh-btn-surface:hover {
+  transform: translateY(-1px);
+  background: #faf7ff;
+}
+.bvh-btn-surface:active {
+  transform: translateY(2px);
+}
+
+/* Hero Mission Banner (A01) */
+.bvh-hero-card {
+  background: var(--bvh-purple-soft);
+  border: 1px solid var(--bvh-purple-border);
+  border-radius: clamp(18px, 2vw, 26px);
+  overflow: hidden;
   min-width: 0;
+  position: relative;
 }
 
-/* Glossy 3D Discovery Zone Cards */
+/* World Cards (A01 & A02) */
 .ds-zone-card {
   width: 100%;
   height: 100%;
-  min-height: var(--ds-zone-min-h);
-  border: 2px solid rgba(255, 255, 255, 0.45);
-  border-radius: var(--ds-radius-lg);
-  padding: var(--ds-space-sm) var(--ds-space-md);
-  color: #FFFFFF;
-  text-align: left;
+  background: var(--bvh-surface);
+  border: 1px solid #eee8f6;
+  border-radius: 20px;
+  box-shadow: var(--ds-shadow-card);
+  padding: clamp(0.45rem, 0.85vw, 0.75rem);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  box-shadow: var(--ds-shadow-card), inset 0 3px 0 rgba(255, 255, 255, 0.42);
-  position: relative;
-  overflow: hidden;
-  min-width: 0;
-}
-
-.ds-zone-card::after {
-  content: "";
-  position: absolute;
-  top: -35%;
-  right: -15%;
-  width: 140px;
-  height: 140px;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.28) 0%, transparent 70%);
-  pointer-events: none;
-}
-
-.ds-zone-icon-bubble {
-  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: clamp(40px, 5vw, 58px);
-  height: clamp(40px, 5vw, 58px);
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.25);
-  border: 2px solid rgba(255, 255, 255, 0.45);
-  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.3);
-  flex-shrink: 0;
+  text-align: left;
+  min-width: 0;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  cursor: pointer;
+}
+.ds-zone-card:hover {
+  transform: translateY(-2px);
+  border-color: #d4c2f4;
+  box-shadow: 0 6px 14px rgba(83, 49, 120, 0.14);
+}
+.ds-zone-card:active {
+  transform: translateY(2px);
 }
 
-.ds-zone-card--sunny {
-  background: linear-gradient(135deg, var(--ds-sunny-from), var(--ds-sunny-to));
-  border-bottom: 6px solid var(--ds-sunny-lip);
-}
-.ds-zone-card--meadow {
-  background: linear-gradient(135deg, var(--ds-meadow-from), var(--ds-meadow-to));
-  border-bottom: 6px solid var(--ds-meadow-lip);
-}
-.ds-zone-card--berry {
-  background: linear-gradient(135deg, var(--ds-berry-from), var(--ds-berry-to));
-  border-bottom: 6px solid var(--ds-berry-lip);
-}
-.ds-zone-card--sky {
-  background: linear-gradient(135deg, var(--ds-sky-from), var(--ds-sky-to));
-  border-bottom: 6px solid var(--ds-sky-lip);
-}
-.ds-zone-card--lavender {
-  background: linear-gradient(135deg, var(--ds-lavender-from), var(--ds-lavender-to));
-  border-bottom: 6px solid var(--ds-lavender-lip);
-}
-
-.ds-zone-title {
-  font-size: var(--ds-title-md);
-  font-weight: 900;
-  line-height: 1.2;
-  margin: 0;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.16);
-}
-
-.ds-zone-sub {
-  font-size: var(--ds-body-sm);
-  font-weight: 700;
-  opacity: 0.95;
-  margin: 0.2rem 0 0;
-  line-height: 1.25;
-}
-
-/* Lesson & Game Option Cards */
+/* Lesson Cards (A03) */
 .ds-lesson-card {
   width: 100%;
-  min-height: clamp(100px, 22dvh, 150px);
-  background: linear-gradient(180deg, #FFFFFF 0%, #FFFBEB 100%);
-  border: 3px solid #FBBF24;
-  border-bottom-width: 7px;
-  border-bottom-color: #D97706;
-  border-radius: var(--ds-radius-lg);
-  padding: var(--ds-space-sm);
+  min-height: clamp(86px, 16dvh, 128px);
+  background: var(--bvh-surface);
+  border: 1px solid var(--bvh-line);
+  border-radius: 18px;
+  box-shadow: var(--ds-shadow-btn);
+  padding: 0.6rem 0.75rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  box-shadow: var(--ds-shadow-card), inset 0 2px 0 rgba(255, 255, 255, 0.9);
   min-width: 0;
+  transition: transform 0.14s ease;
+  cursor: pointer;
 }
-
+.ds-lesson-card:hover {
+  transform: translateY(-2px);
+}
 .ds-lesson-card--done {
-  border-color: #34D399;
-  border-bottom-color: #059669;
-  background: linear-gradient(180deg, #FFFFFF 0%, #ECFDF5 100%);
+  border-color: #34d399;
+  background: #ecfdf5;
 }
 
+/* Game Answer Cards (B02) */
 .ds-option-card {
   width: 100%;
-  min-height: var(--ds-option-min-h);
-  border-radius: var(--ds-radius-lg);
-  border-width: 3px;
-  border-bottom-width: 7px;
-  padding: var(--ds-space-sm);
+  min-height: clamp(86px, 22dvh, 170px);
+  background: var(--bvh-bg-warm);
+  border: 1.5px solid var(--bvh-line);
+  border-radius: 16px;
+  box-shadow: var(--ds-shadow-btn);
+  padding: 0.65rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  box-shadow: var(--ds-shadow-card), inset 0 3px 0 rgba(255, 255, 255, 0.55);
   min-width: 0;
+  transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+  cursor: pointer;
+}
+.ds-option-card:hover {
+  transform: translateY(-2px);
+  background: #ffffff;
+  border-color: var(--bvh-primary);
+}
+.ds-option-card:active {
+  transform: translateY(2px);
 }
 
-/* Compact Height Adaptation for Mobile Landscape (360px - 460px height) */
-@media (max-height: 480px) {
+/* Compact Mobile Landscape (360px - 460px height) */
+@media (max-height: 460px) {
   .ds-header {
-    padding: 0.25rem 0.6rem;
+    padding: 0.25rem 0.65rem;
   }
-  .ds-banner {
-    padding: 0.35rem 0.65rem;
+  .bvh-greeting-strip {
+    display: none !important;
+  }
+  .bvh-hero-card .bvh-hero-body {
+    padding: 0.55rem 0.85rem !important;
+    gap: 0.25rem !important;
+  }
+  .bvh-hero-img {
+    max-height: 78px !important;
   }
   .ds-zone-card {
-    min-height: 66px;
-    padding: 0.45rem 0.7rem;
-  }
-  .ds-zone-icon-bubble {
-    width: 34px;
-    height: 34px;
-    border-radius: 12px;
-  }
-  .ds-zone-sub {
-    display: none;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    gap: 0.25rem;
+    padding: 0.35rem 0.35rem;
+    min-height: 68px;
   }
   .ds-option-card {
     min-height: 74px;
-    padding: 0.45rem;
+    padding: 0.4rem;
+  }
+  .ds-lesson-card {
+    min-height: 72px;
+    padding: 0.4rem;
+  }
+}
+
+@media (max-height: 380px) {
+  .bvh-hero-card .bvh-hero-body {
+    padding: 0.3rem 0.7rem !important;
+    gap: 0.1rem !important;
+  }
+  .bvh-hero-card h2 {
+    font-size: 1rem !important;
+    line-height: 1.15 !important;
+  }
+  .bvh-hero-card p {
+    font-size: 0.72rem !important;
+    line-height: 1.2 !important;
+  }
+  .bvh-hero-img {
+    max-height: 56px !important;
+  }
+  .ds-zone-card {
+    padding: 0.2rem 0.28rem;
+    min-height: 48px;
   }
 }
 

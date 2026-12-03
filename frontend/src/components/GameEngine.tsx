@@ -2,12 +2,13 @@
 
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, Volume2 } from "lucide-react";
 import { Mascot } from "./Mascot";
 import { RewardScreen } from "./RewardScreen";
-import { audioEngine } from "@/lib/audioEngine";
 import { getRandomCompanionReply } from "@/lib/aiCompanion";
+import { audioEngine } from "@/lib/audioEngine";
 import { AgeGroupCode, Lesson, MascotState, OptionItem } from "@/lib/types";
+
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
 interface GameEngineProps {
   lesson: Lesson;
@@ -16,14 +17,6 @@ interface GameEngineProps {
   onExit: () => void;
   onPlayNextLesson: () => void;
 }
-
-const CARD_STYLES: Record<string, string> = {
-  sunny: "bg-amber-100 border-amber-400 text-amber-900 hover:bg-amber-200",
-  sky: "bg-sky-100 border-sky-400 text-sky-900 hover:bg-sky-200",
-  meadow: "bg-emerald-100 border-emerald-400 text-emerald-900 hover:bg-emerald-200",
-  berry: "bg-rose-100 border-rose-400 text-rose-900 hover:bg-rose-200",
-  lavender: "bg-violet-100 border-violet-400 text-violet-900 hover:bg-violet-200",
-};
 
 export function GameEngine({
   lesson,
@@ -35,7 +28,6 @@ export function GameEngine({
   const [currentIndex, setCurrentIndex] = useState(0);
   const [mascotState, setMascotState] = useState<MascotState>("idle");
   const [speechBubble, setSpeechBubble] = useState<string>("");
-  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [isCorrectLock, setIsCorrectLock] = useState(false);
   const [wobbleId, setWobbleId] = useState<string | null>(null);
   const [finished, setFinished] = useState(false);
@@ -43,7 +35,6 @@ export function GameEngine({
   const questions = lesson.questions;
   const currentQ = questions[currentIndex];
 
-  // Adapt max options gently for 3-4 age group if needed
   const visibleOptions: OptionItem[] = React.useMemo(() => {
     if (!currentQ) return [];
     if (ageGroup === "3-4" && currentQ.options.length > 3) {
@@ -60,7 +51,6 @@ export function GameEngine({
 
   useEffect(() => {
     if (!currentQ || finished) return;
-    setSelectedId(null);
     setIsCorrectLock(false);
     setWobbleId(null);
     setMascotState("happy");
@@ -76,12 +66,16 @@ export function GameEngine({
 
   if (!questions || questions.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] p-6 text-center">
-        <Mascot state="encouraging" size="lg" speechBubble="Bài học này đang được chuẩn bị thêm nhé!" />
+      <div className="d-flex flex-column align-items-center justify-content-center flex-grow-1 p-4 text-center">
+        <Mascot
+          state="encouraging"
+          size="md"
+          speechBubble="Bài học này đang được chuẩn bị thêm nhé!"
+        />
         <button
           type="button"
           onClick={onExit}
-          className="toy-btn mt-6 rounded-3xl bg-sky-400 text-white font-black text-xl px-8 py-4 border-b-[6px] border-sky-600 cursor-pointer"
+          className="bvh-btn-teal mt-4 px-5 py-2.5 text-base"
         >
           Quay lại
         </button>
@@ -106,15 +100,27 @@ export function GameEngine({
     audioEngine.speak(currentQ.prompt_audio_text, () => setMascotState("idle"));
   };
 
+  const handleHint = () => {
+    audioEngine.playTap();
+    const hint = getRandomCompanionReply({
+      mode: "story_hint",
+      ageGroup: String(ageGroup),
+    });
+    setSpeechBubble(hint);
+    setMascotState("thinking");
+    audioEngine.speak(hint, () => setMascotState("idle"));
+  };
+
   const handleOptionTap = (option: OptionItem) => {
     if (isCorrectLock) return;
-    setSelectedId(option.id);
 
     if (option.id === currentQ.correct_option_id) {
-      // Positive Reinforcement (mix lesson praise with playful random praise)
       const praise =
         Math.random() < 0.45
-          ? getRandomCompanionReply({ mode: "praise", ageGroup: String(ageGroup) })
+          ? getRandomCompanionReply({
+              mode: "praise",
+              ageGroup: String(ageGroup),
+            })
           : currentQ.praise_text;
       setIsCorrectLock(true);
       setMascotState("excited");
@@ -131,10 +137,12 @@ export function GameEngine({
         }
       }, 1700);
     } else {
-      // Gentle Encouragement (never a harsh X or penalty!)
       const encourage =
         Math.random() < 0.45
-          ? getRandomCompanionReply({ mode: "encourage", ageGroup: String(ageGroup) })
+          ? getRandomCompanionReply({
+              mode: "encourage",
+              ageGroup: String(ageGroup),
+            })
           : currentQ.encourage_text;
       setWobbleId(option.id);
       setMascotState("encouraging");
@@ -152,191 +160,271 @@ export function GameEngine({
   const isBubbleGame = currentQ.activity_type === "bubble_pop";
 
   return (
-    <div className="container-fluid px-3 px-md-4 py-2 py-md-3 d-flex flex-column justify-content-between flex-grow-1 overflow-hidden">
-      {/* Top Bar */}
-      <div className="d-flex align-items-center justify-content-between gap-2 mb-1">
-        <button
-          type="button"
-          onClick={() => {
-            audioEngine.playTap();
-            audioEngine.stopSpeaking();
-            onExit();
-          }}
-          aria-label="Quay lại"
-          className="toy-btn flex items-center gap-2 rounded-2xl bg-white px-4 py-3 text-lg font-extrabold text-[#2B2D42] border-2 border-slate-200 border-b-[5px] shadow-sm cursor-pointer"
-        >
-          <ArrowLeft className="w-6 h-6 text-sky-500" />
-          <span className="hidden sm:inline">Quay lại</span>
-        </button>
-
-        {/* Star Progress Bar */}
-        <div className="flex items-center gap-2 bg-white/90 rounded-full px-5 py-2.5 border-2 border-amber-200 shadow-sm">
-          {questions.map((q, idx) => {
-            const done = idx < currentIndex || (idx === currentIndex && isCorrectLock);
-            const active = idx === currentIndex && !isCorrectLock;
-            return (
-              <motion.span
-                key={q.id}
-                animate={active ? { scale: [1, 1.2, 1] } : { scale: 1 }}
-                transition={{ repeat: active ? Infinity : 0, duration: 1.5 }}
-                className={`text-2xl sm:text-3xl transition-all ${
-                  done
-                    ? "opacity-100 drop-shadow"
-                    : active
-                    ? "opacity-90"
-                    : "opacity-30 grayscale"
-                }`}
-              >
-                ⭐
-              </motion.span>
-            );
-          })}
-        </div>
-
-        {/* Replay Voice Button */}
-        <button
-          type="button"
-          onClick={handleReplayAudio}
-          aria-label="Nghe lại"
-          className="toy-btn flex items-center gap-2 rounded-2xl bg-amber-400 hover:bg-amber-300 text-amber-950 px-4 py-3 text-lg font-black border-b-[5px] border-amber-600 shadow-sm cursor-pointer"
-        >
-          <Volume2 className="w-6 h-6" />
-          <span className="hidden sm:inline">Nghe lại</span>
-        </button>
-      </div>
-
-      {/* 2-Column Landscape Game Stage (Left: Mascot + Prompt Audio, Right: Options) */}
-      <div className="row g-2 g-md-3 align-items-center flex-grow-1 min-h-0">
-        {/* Left Column: Mascot + Center Target Audio */}
-        <div className="col-12 col-sm-5 d-flex flex-column align-items-center justify-content-center gap-2">
-          <Mascot
-            state={mascotState}
-            size="sm"
-            speechBubble={speechBubble}
-            onClick={handleReplayAudio}
-          />
-          <motion.button
+    <div className="container-fluid px-3 px-md-4 py-2 d-flex flex-column justify-content-between flex-grow-1 min-h-0 gap-2">
+      {/* Top Bar (Figma B02) */}
+      <div className="d-flex align-items-center justify-content-between gap-2 shrink-0">
+        <div className="d-flex align-items-center gap-2 min-w-0">
+          <button
             type="button"
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.95 }}
             onClick={() => {
               audioEngine.playTap();
-              audioEngine.speak(
-                currentQ.sample_audio_text || currentQ.prompt_audio_text
-              );
+              audioEngine.stopSpeaking();
+              onExit();
             }}
-            className="ds-toy-btn d-inline-flex align-items-center gap-2 bg-white px-4 py-2 shadow-sm border-3 border-sky-200 cursor-pointer"
+            aria-label="Quay lại"
+            className="bvh-btn-surface d-flex align-items-center justify-content-center shrink-0"
+            style={{ width: "42px", height: "42px", fontSize: "16px" }}
           >
-            <span className="d-flex align-items-center justify-center w-8 h-8 rounded-full bg-sky-400 text-white shadow-inner shrink-0">
-              <Volume2 className="w-4 h-4" />
-            </span>
-            <span className="text-xl sm:text-2xl lg:text-3xl font-black text-[#2B2D42] tracking-wide">
-              {currentQ.target_display || currentQ.prompt_text}
-            </span>
-          </motion.button>
+            ←
+          </button>
+          <span
+            className="font-black truncate"
+            style={{
+              color: "var(--bvh-text)",
+              fontSize: "clamp(0.95rem, 1.4vw, 1.15rem)",
+            }}
+          >
+            {lesson.title}
+          </span>
         </div>
 
-        {/* Right Column: Options Grid */}
-        <div className="col-12 col-sm-7 d-flex align-items-center justify-content-center">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={currentQ.id}
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -14 }}
-              className="row g-2 g-md-3 justify-content-center w-100"
+        <div className="d-flex align-items-center gap-2 shrink-0">
+          {/* Progress Pill */}
+          <div
+            className="d-flex align-items-center gap-2 px-3 py-1.5 font-bold text-xs sm:text-sm"
+            style={{
+              background: "var(--bvh-leaf)",
+              color: "var(--bvh-primary)",
+              borderRadius: "14px",
+            }}
+          >
+            <span>
+              {questions.map((_, idx) =>
+                idx <= currentIndex ? "●" : "○"
+              ).join(" ")}
+            </span>
+            <span>
+              {currentIndex + 1} / {questions.length}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleReplayAudio}
+            className="bvh-btn-surface px-3 py-1.5 text-xs sm:text-sm"
+            style={{ height: "42px" }}
+          >
+            ♫ Nghe lại
+          </button>
+        </div>
+      </div>
+
+      {/* Scenic Play Arena (Figma B02) */}
+      <div
+        className="position-relative flex-grow-1 min-h-0 d-flex align-items-center p-2 p-md-3 overflow-hidden"
+        style={{ borderRadius: "22px" }}
+      >
+        <img
+          src={`${BASE_PATH}/figma/san-choi-tim-chu.png`}
+          alt=""
+          aria-hidden="true"
+          className="position-absolute inset-0 w-100 h-100 object-cover pointer-events-none"
+          style={{ left: 0, top: 0 }}
+        />
+
+        <div
+          className="row g-2 g-md-3 align-items-stretch w-100 position-relative"
+          style={{ zIndex: 2 }}
+        >
+          {/* Left Sample / Prompt Card */}
+          <div className="col-12 col-sm-4 d-flex">
+            <div
+              className="w-100 d-flex flex-column align-items-center justify-content-center p-2 p-md-3 text-center"
+              style={{
+                background: "var(--bvh-surface)",
+                border: "1px solid var(--bvh-line)",
+                borderRadius: "18px",
+              }}
             >
-              {visibleOptions.map((option, idx) => {
-                const colorClass =
-                  CARD_STYLES[option.color || "sunny"] || CARD_STYLES.sunny;
-                const isSelectedCorrect =
-                  isCorrectLock && option.id === currentQ.correct_option_id;
-                const isWobbling = wobbleId === option.id;
-                const colClass =
-                  visibleOptions.length === 2
-                    ? "col-6"
-                    : visibleOptions.length === 3
-                    ? "col-4"
-                    : "col-6 col-md-3";
+              <span
+                className="font-bold uppercase"
+                style={{ fontSize: "11px", color: "#28557e" }}
+              >
+                MẪU CÂU HỎI
+              </span>
+              <div
+                className="font-black my-1 my-md-2 leading-none"
+                style={{
+                  color: "#28557e",
+                  fontSize: "clamp(1.6rem, 3.8vw, 3.2rem)",
+                }}
+              >
+                {currentQ.target_display || currentQ.prompt_text}
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  audioEngine.playTap();
+                  audioEngine.speak(
+                    currentQ.sample_audio_text || currentQ.prompt_audio_text
+                  );
+                }}
+                className="bvh-btn-surface px-3 py-1.5 text-xs sm:text-sm"
+                style={{
+                  background: "var(--bvh-sky)",
+                  borderColor: "var(--bvh-line)",
+                  color: "var(--bvh-text)",
+                }}
+              >
+                ♫ Nghe mẫu
+              </button>
+            </div>
+          </div>
 
-                return (
-                  <div key={option.id} className={colClass}>
-                    <motion.button
-                      type="button"
-                      onClick={() => handleOptionTap(option)}
-                      animate={
-                        isSelectedCorrect
-                          ? { scale: [1, 1.1, 1.04], rotate: [0, -3, 3, 0] }
-                          : isWobbling
-                          ? { x: [0, -10, 10, -8, 8, 0] }
-                          : isBubbleGame
-                          ? { y: [0, -8, 0] }
-                          : {}
-                      }
-                      transition={
-                        isBubbleGame && !isSelectedCorrect && !isWobbling
-                          ? {
-                              repeat: Infinity,
-                              duration: 2.4 + idx * 0.4,
-                              ease: "easeInOut",
-                            }
-                          : { duration: 0.45 }
-                      }
-                      className={`ds-toy-btn ds-option-card position-relative ${
-                        isBubbleGame
-                          ? "rounded-circle ratio ratio-1x1 mx-auto"
-                          : ""
-                      } ${colorClass} ${
-                        isSelectedCorrect
-                          ? "ring-4 ring-emerald-300 border-emerald-500"
-                          : ""
-                      }`}
-                      style={isBubbleGame ? { maxWidth: "145px" } : undefined}
-                    >
-                      {/* Star burst on correct */}
-                      {isSelectedCorrect && (
-                        <motion.span
-                          initial={{ scale: 0, opacity: 0 }}
-                          animate={{ scale: 1.4, opacity: 1 }}
-                          className="position-absolute top-0 end-0 m-1 text-2xl sm:text-3xl pointer-events-none"
+          {/* Right Answer Options */}
+          <div className="col-12 col-sm-8 d-flex flex-column justify-content-center gap-1.5">
+            <div className="d-none d-sm-inline-flex align-self-start px-2.5 py-0.5 rounded-lg bg-white font-bold text-[11px]" style={{ color: "var(--bvh-primary)" }}>
+              CHẠM VÀO ĐÁP ÁN ĐÚNG
+            </div>
+
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={currentQ.id}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                className="row g-2 g-md-3 w-100"
+              >
+                {visibleOptions.map((option, idx) => {
+                  const isSelectedCorrect =
+                    isCorrectLock && option.id === currentQ.correct_option_id;
+                  const isWobbling = wobbleId === option.id;
+                  const colClass =
+                    visibleOptions.length === 2
+                      ? "col-6"
+                      : visibleOptions.length === 3
+                      ? "col-4"
+                      : "col-6 col-md-3";
+
+                  return (
+                    <div key={option.id} className={colClass}>
+                      <motion.button
+                        type="button"
+                        onClick={() => handleOptionTap(option)}
+                        animate={
+                          isSelectedCorrect
+                            ? { scale: [1, 1.08, 1.03] }
+                            : isWobbling
+                            ? { x: [0, -8, 8, -6, 6, 0] }
+                            : isBubbleGame
+                            ? { y: [0, -6, 0] }
+                            : {}
+                        }
+                        transition={
+                          isBubbleGame && !isSelectedCorrect && !isWobbling
+                            ? {
+                                repeat: Infinity,
+                                duration: 2.2 + idx * 0.35,
+                                ease: "easeInOut",
+                              }
+                            : { duration: 0.35 }
+                        }
+                        className={`ds-option-card position-relative ${
+                          isBubbleGame ? "rounded-circle mx-auto" : ""
+                        }`}
+                        style={{
+                          ...(isBubbleGame ? { maxWidth: "145px" } : {}),
+                          ...(isSelectedCorrect
+                            ? {
+                                background: "var(--bvh-leaf)",
+                                borderColor: "var(--bvh-primary)",
+                              }
+                            : {}),
+                        }}
+                      >
+                        {isSelectedCorrect && (
+                          <span className="position-absolute top-0 end-0 m-1 text-xl sm:text-2xl">
+                            🌟
+                          </span>
+                        )}
+                        {option.emoji && !isBubbleGame && (
+                          <span className="text-3xl sm:text-4xl mb-1">
+                            {option.emoji}
+                          </span>
+                        )}
+                        <span
+                          className="font-black"
+                          style={{
+                            color: "var(--bvh-text)",
+                            fontSize: option.emoji
+                              ? "clamp(0.95rem, 1.5vw, 1.35rem)"
+                              : "clamp(1.8rem, 3.2vw, 2.8rem)",
+                          }}
                         >
-                          🌟
-                        </motion.span>
-                      )}
-
-                      {option.emoji && !isBubbleGame && (
-                        <span className="text-4xl sm:text-5xl mb-1 drop-shadow-sm">
-                          {option.emoji}
-                        </span>
-                      )}
-
-                      {isBubbleGame ? (
-                        <span className="text-4xl sm:text-5xl font-black drop-shadow-sm d-flex align-items-center justify-content-center">
                           {option.label}
                         </span>
-                      ) : (
-                        <div className="d-flex align-items-baseline gap-1.5">
+                        {option.sublabel && (
                           <span
-                            className={`font-black ${
-                              option.emoji ? "text-lg sm:text-2xl" : "text-4xl sm:text-5xl"
-                            }`}
+                            className="font-bold text-xs sm:text-sm"
+                            style={{ color: "var(--bvh-muted)" }}
                           >
-                            {option.label}
+                            {option.sublabel}
                           </span>
-                          {option.sublabel && (
-                            <span className="text-xl sm:text-2xl font-extrabold opacity-75">
-                              {option.sublabel}
-                            </span>
-                          )}
-                        </div>
-                      )}
-                    </motion.button>
-                  </div>
-                );
-              })}
-            </motion.div>
-          </AnimatePresence>
+                        )}
+                      </motion.button>
+                    </div>
+                  );
+                })}
+              </motion.div>
+            </AnimatePresence>
+          </div>
         </div>
+      </div>
+
+      {/* Bottom Mascot Feedback Bar (Figma B02) */}
+      <div
+        className="d-flex align-items-center justify-content-between gap-2 px-3 py-1.5 shrink-0"
+        style={{
+          background: "var(--bvh-surface)",
+          borderRadius: "16px",
+          border: "1px solid var(--bvh-line)",
+        }}
+      >
+        <div className="d-flex align-items-center gap-2 min-w-0">
+          <img
+            src={`${BASE_PATH}/figma/tho-may-avatar.svg`}
+            alt="Thỏ Mây"
+            width={38}
+            height={38}
+            className="shrink-0"
+          />
+          <div className="min-w-0">
+            <div
+              className="font-extrabold text-xs sm:text-sm"
+              style={{ color: "var(--bvh-text)" }}
+            >
+              Thỏ Mây nhắc bé
+            </div>
+            <div
+              className="font-bold text-[11px] sm:text-xs truncate"
+              style={{ color: "var(--bvh-muted)" }}
+            >
+              {speechBubble || currentQ.prompt_text}
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleHint}
+          className="bvh-btn-surface px-3 py-1.5 text-xs sm:text-sm shrink-0"
+          style={{
+            borderColor: "var(--bvh-line)",
+            color: "var(--bvh-text)",
+          }}
+        >
+          Gợi ý
+        </button>
       </div>
     </div>
   );
