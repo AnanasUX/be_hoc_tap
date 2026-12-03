@@ -259,7 +259,7 @@ export default function HomePage() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-grow-1 d-flex flex-column overflow-y-auto overflow-x-hidden">
+      <main className="ds-main-area">
         {activeLesson ? (
           <GameEngine
             lesson={activeLesson}
@@ -376,10 +376,8 @@ export default function HomePage() {
                 const colClass =
                   topics.length === 5
                     ? idx < 3
-                      ? "col-12 col-sm-6 col-lg-4 d-flex"
-                      : idx === 3
-                      ? "col-12 col-sm-6 col-lg-6 d-flex"
-                      : "col-12 col-sm-12 col-lg-6 d-flex"
+                      ? "col-12 col-sm-4 col-lg-4 d-flex"
+                      : "col-12 col-sm-6 col-lg-6 d-flex"
                     : "col-12 col-sm-6 col-lg-4 d-flex";
 
                 const variantClass = `ds-zone-card--${

@@ -5,9 +5,21 @@
 }
 
 @layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    width: 100%;
+    max-width: 100%;
+    min-height: 100dvh;
+  }
+
   body {
     background: linear-gradient(180deg, #E8F7FF 0%, #FFFDF5 45%, #F2FBE8 100%);
-    min-height: 100vh;
     -webkit-tap-highlight-color: transparent;
     user-select: none;
   }

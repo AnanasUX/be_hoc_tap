@@ -270,50 +270,60 @@ export function ParentModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-2 sm:p-4"
+      style={{
+        paddingTop: "max(0.5rem, env(safe-area-inset-top))",
+        paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))",
+      }}
+    >
       <motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Khu vực Phụ huynh và Quản trị nội dung"
         initial={{ scale: 0.92, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        className="bg-white rounded-3xl shadow-2xl border-2 border-slate-200 max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden"
+        className="bg-white rounded-3xl shadow-2xl border-2 border-slate-200 max-w-2xl w-full max-h-[92dvh] flex flex-col overflow-hidden"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 bg-slate-50 border-b border-slate-200">
+        <div className="flex items-center justify-between px-5 py-3 bg-slate-50 border-b border-slate-200 shrink-0">
           <div className="flex items-center gap-2.5">
             <ShieldCheck className="w-6 h-6 text-sky-600" />
-            <h2 className="text-xl font-black text-slate-800">
+            <h2 className="text-lg sm:text-xl font-black text-slate-800 m-0">
               Khu vực Phụ huynh & Quản trị nội dung
             </h2>
           </div>
           <button
             type="button"
+            aria-label="Đóng"
             onClick={() => {
               setUnlocked(false);
               onClose();
             }}
-            className="p-2 rounded-full hover:bg-slate-200 text-slate-500 cursor-pointer"
+            className="p-2 rounded-full hover:bg-slate-200 text-slate-500 cursor-pointer border-0 bg-transparent"
           >
             <X className="w-6 h-6" />
           </button>
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5">
           {!unlocked ? (
             <form
               onSubmit={handleGateSubmit}
-              className="flex flex-col items-center text-center py-6 max-w-sm mx-auto"
+              className="flex flex-col items-center text-center py-2 sm:py-3 max-w-sm mx-auto"
             >
-              <div className="w-16 h-16 rounded-2xl bg-sky-100 flex items-center justify-center text-3xl mb-4">
+              <div className="w-12 h-12 rounded-2xl bg-sky-100 flex items-center justify-center text-2xl mb-2">
                 🔒
               </div>
-              <h3 className="text-xl font-extrabold text-slate-800">
+              <h3 className="text-lg sm:text-xl font-extrabold text-slate-800 m-0">
                 Xác nhận dành cho Ba Mẹ
               </h3>
-              <p className="text-slate-600 mt-1 text-sm">
+              <p className="text-slate-600 mt-1 text-xs sm:text-sm mb-0">
                 Để bảo vệ bé khỏi các cài đặt phức tạp, ba mẹ vui lòng trả lời
                 phép tính nhỏ:
               </p>
-              <div className="text-3xl font-black text-sky-600 my-5 bg-sky-50 px-6 py-3 rounded-2xl border border-sky-200">
+              <div className="text-2xl sm:text-3xl font-black text-sky-600 my-3 bg-sky-50 px-6 py-2 rounded-2xl border border-sky-200">
                 4 + 5 = ?
               </div>
               <input
@@ -321,17 +331,17 @@ export function ParentModal({
                 value={gateAnswer}
                 onChange={(e) => setGateAnswer(e.target.value)}
                 placeholder="Nhập kết quả..."
-                className="w-full text-center text-2xl font-bold rounded-2xl border-2 border-slate-300 px-4 py-3 focus:border-sky-500 focus:outline-none"
+                className="w-full text-center text-xl font-bold rounded-2xl border-2 border-slate-300 px-4 py-2.5 focus:border-sky-500 focus:outline-none"
                 autoFocus
               />
               {gateError && (
-                <p className="text-rose-500 text-sm font-bold mt-2">
+                <p className="text-rose-500 text-sm font-bold mt-2 mb-0">
                   Chưa đúng rồi, ba mẹ thử lại nhé!
                 </p>
               )}
               <button
                 type="submit"
-                className="mt-5 w-full rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-lg py-3.5 cursor-pointer"
+                className="mt-3 w-full rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-base sm:text-lg py-2.5 border-0 cursor-pointer"
               >
                 Mở khóa
               </button>

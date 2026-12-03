@@ -66,9 +66,13 @@ export function ViewportStage({ children }: ViewportStageProps) {
 
   const checkOrientation = useCallback(() => {
     if (typeof window === "undefined") return;
+    // Only show portrait rotation overlay on mobile/tablet portrait (< 900px wide)
     const portrait =
       window.innerHeight > window.innerWidth && window.innerWidth < 900;
     setIsPortraitMobile(portrait);
+    if (!portrait) {
+      setDismissedPrompt(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -102,36 +106,50 @@ export function ViewportStage({ children }: ViewportStageProps) {
         {children}
       </div>
 
-      {/* Friendly Portrait-to-Landscape Prompt on Mobile */}
+      {/* Full-Screen Portrait Rotation Guide Overlay (Mobile Portrait Only) */}
       {isPortraitMobile && !dismissedPrompt && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-sky-900/75 backdrop-blur-md p-6">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Hướng dẫn xoay ngang màn hình"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-sky-950/90 backdrop-blur-md p-6"
+          style={{
+            paddingTop: "max(1.5rem, env(safe-area-inset-top))",
+            paddingBottom: "max(1.5rem, env(safe-area-inset-bottom))",
+          }}
+        >
           <div className="bg-white rounded-[2rem] p-6 max-w-sm w-full text-center shadow-2xl border-4 border-amber-300">
-            <div className="mx-auto mb-4 w-20 h-20 rounded-3xl bg-sky-100 flex items-center justify-center text-sky-600 animate-bounce">
-              <RotateCw className="w-10 h-10" />
+            {/* Animated Phone Illustration Rotating to Landscape */}
+            <div className="mx-auto mb-4 w-24 h-24 rounded-3xl bg-sky-100 flex items-center justify-center relative">
+              <div className="ds-rotate-phone-anim w-10 h-16 rounded-xl border-4 border-sky-600 bg-white flex flex-col items-center justify-between p-1 shadow-sm">
+                <span className="w-3 h-1 rounded-full bg-sky-300" />
+                <span className="text-base leading-none">🐰</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-sky-400" />
+              </div>
+              <RotateCw className="w-5 h-5 text-amber-500 absolute top-2 right-2" />
             </div>
-            <h2 className="text-2xl font-black text-slate-800">
-              Xoay ngang màn hình nhé!
+
+            <h2 className="text-xl font-black text-slate-800 leading-snug">
+              Hãy xoay ngang màn hình để bắt đầu học cùng Thỏ Mây nhé!
             </h2>
             <p className="text-slate-600 font-semibold mt-2 text-sm">
-              Bé Vui Học thiết kế chuẩn 16:9 để hình ảnh to, rõ và dễ chạm nhất
-              khi xoay ngang toàn màn hình.
+              Xoay ngang điện thoại giúp hình ảnh to rõ, nút bấm vừa tay và không bị che khuất.
             </p>
             <button
               type="button"
               onClick={async () => {
                 await requestLandscapeFullscreen();
-                setDismissedPrompt(true);
               }}
-              className="toy-btn mt-5 w-full rounded-2xl bg-sky-500 hover:bg-sky-400 text-white font-black text-base py-3.5 px-5 border-b-4 border-sky-700 cursor-pointer"
+              className="ds-toy-btn mt-4 w-full bg-sky-500 hover:bg-sky-400 text-white font-black text-base py-3 px-5 border-0 border-b-4 border-sky-700"
             >
-              Bật toàn màn hình & Xoay ngang
+              Bật toàn màn hình &amp; Xoay ngang
             </button>
             <button
               type="button"
               onClick={() => setDismissedPrompt(true)}
-              className="mt-3 text-xs font-bold text-slate-400 hover:text-slate-600 underline cursor-pointer"
+              className="mt-3 text-xs font-bold text-slate-400 hover:text-slate-600 underline border-0 bg-transparent cursor-pointer"
             >
-              Tiếp tục ở màn hình dọc
+              Tạm tiếp tục
             </button>
           </div>
         </div>

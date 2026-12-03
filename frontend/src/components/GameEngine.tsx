@@ -205,136 +205,138 @@ export function GameEngine({
         </button>
       </div>
 
-      {/* Mascot + Center Target Audio Row */}
-      <div className="shrink-0 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-5 my-1">
-        <Mascot
-          state={mascotState}
-          size="sm"
-          speechBubble={speechBubble}
-          onClick={handleReplayAudio}
-        />
-        <motion.button
-          type="button"
-          whileHover={{ scale: 1.03 }}
-          whileTap={{ scale: 0.95 }}
-          onClick={() => {
-            audioEngine.playTap();
-            audioEngine.speak(
-              currentQ.sample_audio_text || currentQ.prompt_audio_text
-            );
-          }}
-          className="toy-btn inline-flex items-center gap-3 rounded-3xl bg-white px-5 sm:px-7 py-2.5 sm:py-3.5 shadow-md border-4 border-sky-200 cursor-pointer"
-        >
-          <span className="flex items-center justify-center w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-sky-400 text-white shadow-inner">
-            <Volume2 className="w-5 h-5 sm:w-6 sm:h-6" />
-          </span>
-          <span className="text-2xl sm:text-4xl font-black text-[#2B2D42] tracking-wide">
-            {currentQ.target_display || currentQ.prompt_text}
-          </span>
-        </motion.button>
-      </div>
-
-      {/* Options Grid (Bootstrap 12-Col Design System) */}
-      <div className="flex-grow-1 d-flex align-items-center justify-content-center py-1 py-md-2">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={currentQ.id}
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -18 }}
-            className="row g-2 g-md-3 justify-content-center w-100"
-            style={{ maxWidth: visibleOptions.length === 2 ? "740px" : "960px" }}
+      {/* 2-Column Landscape Game Stage (Left: Mascot + Prompt Audio, Right: Options) */}
+      <div className="row g-2 g-md-3 align-items-center flex-grow-1 min-h-0">
+        {/* Left Column: Mascot + Center Target Audio */}
+        <div className="col-12 col-sm-5 d-flex flex-column align-items-center justify-content-center gap-2">
+          <Mascot
+            state={mascotState}
+            size="sm"
+            speechBubble={speechBubble}
+            onClick={handleReplayAudio}
+          />
+          <motion.button
+            type="button"
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={() => {
+              audioEngine.playTap();
+              audioEngine.speak(
+                currentQ.sample_audio_text || currentQ.prompt_audio_text
+              );
+            }}
+            className="ds-toy-btn d-inline-flex align-items-center gap-2 bg-white px-4 py-2 shadow-sm border-3 border-sky-200 cursor-pointer"
           >
-            {visibleOptions.map((option, idx) => {
-              const colorClass =
-                CARD_STYLES[option.color || "sunny"] || CARD_STYLES.sunny;
-              const isSelectedCorrect =
-                isCorrectLock && option.id === currentQ.correct_option_id;
-              const isWobbling = wobbleId === option.id;
-              const colClass =
-                visibleOptions.length === 2
-                  ? "col-6"
-                  : visibleOptions.length === 3
-                  ? "col-4"
-                  : "col-6 col-md-3";
+            <span className="d-flex align-items-center justify-center w-8 h-8 rounded-full bg-sky-400 text-white shadow-inner shrink-0">
+              <Volume2 className="w-4 h-4" />
+            </span>
+            <span className="text-xl sm:text-2xl lg:text-3xl font-black text-[#2B2D42] tracking-wide">
+              {currentQ.target_display || currentQ.prompt_text}
+            </span>
+          </motion.button>
+        </div>
 
-              return (
-                <div key={option.id} className={colClass}>
-                  <motion.button
-                    type="button"
-                    onClick={() => handleOptionTap(option)}
-                    animate={
-                      isSelectedCorrect
-                        ? { scale: [1, 1.1, 1.04], rotate: [0, -3, 3, 0] }
-                        : isWobbling
-                        ? { x: [0, -10, 10, -8, 8, 0] }
-                        : isBubbleGame
-                        ? { y: [0, -8, 0] }
-                        : {}
-                    }
-                    transition={
-                      isBubbleGame && !isSelectedCorrect && !isWobbling
-                        ? {
-                            repeat: Infinity,
-                            duration: 2.4 + idx * 0.4,
-                            ease: "easeInOut",
-                          }
-                        : { duration: 0.45 }
-                    }
-                    className={`ds-toy-btn ds-option-card position-relative ${
-                      isBubbleGame
-                        ? "rounded-circle ratio ratio-1x1 mx-auto"
-                        : ""
-                    } ${colorClass} ${
-                      isSelectedCorrect
-                        ? "ring-4 ring-emerald-300 border-emerald-500"
-                        : ""
-                    }`}
-                    style={isBubbleGame ? { maxWidth: "160px" } : undefined}
-                  >
-                  {/* Star burst on correct */}
-                  {isSelectedCorrect && (
-                    <motion.span
-                      initial={{ scale: 0, opacity: 0 }}
-                      animate={{ scale: 1.4, opacity: 1 }}
-                      className="absolute -top-4 -right-2 text-4xl pointer-events-none"
+        {/* Right Column: Options Grid */}
+        <div className="col-12 col-sm-7 d-flex align-items-center justify-content-center">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={currentQ.id}
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -14 }}
+              className="row g-2 g-md-3 justify-content-center w-100"
+            >
+              {visibleOptions.map((option, idx) => {
+                const colorClass =
+                  CARD_STYLES[option.color || "sunny"] || CARD_STYLES.sunny;
+                const isSelectedCorrect =
+                  isCorrectLock && option.id === currentQ.correct_option_id;
+                const isWobbling = wobbleId === option.id;
+                const colClass =
+                  visibleOptions.length === 2
+                    ? "col-6"
+                    : visibleOptions.length === 3
+                    ? "col-4"
+                    : "col-6 col-md-3";
+
+                return (
+                  <div key={option.id} className={colClass}>
+                    <motion.button
+                      type="button"
+                      onClick={() => handleOptionTap(option)}
+                      animate={
+                        isSelectedCorrect
+                          ? { scale: [1, 1.1, 1.04], rotate: [0, -3, 3, 0] }
+                          : isWobbling
+                          ? { x: [0, -10, 10, -8, 8, 0] }
+                          : isBubbleGame
+                          ? { y: [0, -8, 0] }
+                          : {}
+                      }
+                      transition={
+                        isBubbleGame && !isSelectedCorrect && !isWobbling
+                          ? {
+                              repeat: Infinity,
+                              duration: 2.4 + idx * 0.4,
+                              ease: "easeInOut",
+                            }
+                          : { duration: 0.45 }
+                      }
+                      className={`ds-toy-btn ds-option-card position-relative ${
+                        isBubbleGame
+                          ? "rounded-circle ratio ratio-1x1 mx-auto"
+                          : ""
+                      } ${colorClass} ${
+                        isSelectedCorrect
+                          ? "ring-4 ring-emerald-300 border-emerald-500"
+                          : ""
+                      }`}
+                      style={isBubbleGame ? { maxWidth: "145px" } : undefined}
                     >
-                      🌟
-                    </motion.span>
-                  )}
+                      {/* Star burst on correct */}
+                      {isSelectedCorrect && (
+                        <motion.span
+                          initial={{ scale: 0, opacity: 0 }}
+                          animate={{ scale: 1.4, opacity: 1 }}
+                          className="position-absolute top-0 end-0 m-1 text-2xl sm:text-3xl pointer-events-none"
+                        >
+                          🌟
+                        </motion.span>
+                      )}
 
-                  {option.emoji && !isBubbleGame && (
-                    <span className="text-6xl sm:text-7xl mb-2 drop-shadow-sm">
-                      {option.emoji}
-                    </span>
-                  )}
-
-                  {isBubbleGame ? (
-                    <span className="text-5xl sm:text-6xl font-black drop-shadow-sm">
-                      {option.label}
-                    </span>
-                  ) : (
-                    <div className="flex items-baseline gap-2">
-                      <span
-                        className={`font-black ${
-                          option.emoji ? "text-2xl sm:text-3xl" : "text-5xl sm:text-7xl"
-                        }`}
-                      >
-                        {option.label}
-                      </span>
-                      {option.sublabel && (
-                        <span className="text-2xl sm:text-4xl font-extrabold opacity-75">
-                          {option.sublabel}
+                      {option.emoji && !isBubbleGame && (
+                        <span className="text-4xl sm:text-5xl mb-1 drop-shadow-sm">
+                          {option.emoji}
                         </span>
                       )}
-                    </div>
-                  )}
+
+                      {isBubbleGame ? (
+                        <span className="text-4xl sm:text-5xl font-black drop-shadow-sm d-flex align-items-center justify-content-center">
+                          {option.label}
+                        </span>
+                      ) : (
+                        <div className="d-flex align-items-baseline gap-1.5">
+                          <span
+                            className={`font-black ${
+                              option.emoji ? "text-lg sm:text-2xl" : "text-4xl sm:text-5xl"
+                            }`}
+                          >
+                            {option.label}
+                          </span>
+                          {option.sublabel && (
+                            <span className="text-xl sm:text-2xl font-extrabold opacity-75">
+                              {option.sublabel}
+                            </span>
+                          )}
+                        </div>
+                      )}
                     </motion.button>
-                </div>
-              );
-            })}
-          </motion.div>
-        </AnimatePresence>
+                  </div>
+                );
+              })}
+            </motion.div>
+          </AnimatePresence>
+        </div>
       </div>
     </div>
   );
