@@ -4,8 +4,6 @@ import json
 import os
 from typing import Optional
 
-from gtts import gTTS
-
 OUTPUT_DIR = os.path.abspath(
     os.path.join(os.path.dirname(__file__), "..", "frontend", "public", "audio")
 )
@@ -140,6 +138,8 @@ def synthesize_phrase(
         audio = vieneu_tts.infer(**kwargs)
         vieneu_tts.save(audio, wav_path)
         return os.path.basename(wav_path)
+
+    from gtts import gTTS
 
     mp3_path = os.path.splitext(filepath)[0] + ".mp3"
     tts = gTTS(text=phrase, lang="vi", slow=False)
