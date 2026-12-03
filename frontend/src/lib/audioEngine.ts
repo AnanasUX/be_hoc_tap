@@ -155,49 +155,17 @@ class AudioEngine {
         };
         audio.onerror = () => {
           if (this.currentAudio === audio) this.currentAudio = null;
-          this.speakWithSynthesis(text, onEnd);
+          if (onEnd) onEnd();
         };
         audio.play().catch(() => {
-          this.speakWithSynthesis(text, onEnd);
+          if (onEnd) onEnd();
         });
         return;
       } catch {
-        // fallback to Web Speech API
+        // ignore
       }
     }
-    this.speakWithSynthesis(text, onEnd);
-  }
-
-  private speakWithSynthesis(text: string, onEnd?: () => void) {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-      if (onEnd) onEnd();
-      return;
-    }
-
-    try {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = "vi-VN";
-      utterance.rate = 0.88;
-      utterance.pitch = 1.12;
-
-      const voices = window.speechSynthesis.getVoices();
-      const viVoice = voices.find((v) =>
-        v.lang.toLowerCase().startsWith("vi")
-      );
-      if (viVoice) {
-        utterance.voice = viVoice;
-      }
-
-      if (onEnd) {
-        utterance.onend = () => onEnd();
-        utterance.onerror = () => onEnd();
-      }
-
-      window.speechSynthesis.speak(utterance);
-    } catch {
-      if (onEnd) onEnd();
-    }
+    if (onEnd) onEnd();
   }
 
   public replayLast() {
@@ -211,9 +179,6 @@ class AudioEngine {
       this.currentAudio.pause();
       this.currentAudio.currentTime = 0;
       this.currentAudio = null;
-    }
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
     }
   }
 }
