@@ -280,26 +280,72 @@ def synthesize_tts(text: str, voice: str = ""):
 
 @app.post("/api/ai/reply")
 def ai_companion_reply(payload: dict):
-    """Server-side Google Gemini AI companion endpoint (uses GEMINI_API_KEY env)."""
+    """Server-side AI companion endpoint (reads keys safely from backend/.env)."""
+    import json
     import os
     import random
+    import urllib.request
+    from pathlib import Path
+
+    # Load backend/.env if python-dotenv isn't active
+    env_file = Path(__file__).resolve().parent.parent / ".env"
+    if env_file.exists():
+        for line in env_file.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            os.environ.setdefault(k.strip(), v.strip())
 
     name = str(payload.get("studentName") or "Bé Yêu").strip()
     mode = str(payload.get("mode") or "playful_chat")
-    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    system_msg = (
+        f"Bạn là Thỏ Mây dễ thương trong app học tiếng Việt cho trẻ mầm non. "
+        f"Hãy trả lời 1-2 câu thật ngắn gọn, vui vẻ bằng tiếng Việt với bé {name} (chế độ: {mode})."
+    )
 
-    if api_key:
+    # 1. Try OpenAI-compatible key (AI_API_KEY / AI_CODEX_API_KEY)
+    ai_key = os.getenv("AI_API_KEY", "").strip() or os.getenv("AI_CODEX_API_KEY", "").strip()
+    if ai_key:
+        base_url = os.getenv("AI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
+        model = os.getenv("AI_MODEL", "gpt-4o-mini")
+        try:
+            req_body = json.dumps({
+                "model": model,
+                "messages": [
+                    {"role": "system", "content": system_msg},
+                    {"role": "user", "content": f"Nói một câu tương tác vui với bé {name}."},
+                ],
+                "max_tokens": 120,
+                "temperature": 0.8,
+            }).encode("utf-8")
+            req = urllib.request.Request(
+                f"{base_url}/chat/completions",
+                data=req_body,
+                headers={
+                    "Content-Type": "application/json",
+                    "Authorization": f"Bearer {ai_key}",
+                },
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=12) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+                content = data.get("choices", [{}])[0].get("message", {}).get("content", "").strip()
+                if content:
+                    return {"text": content, "source": "ai-backend"}
+        except Exception:
+            pass
+
+    # 2. Try Google Gemini API key
+    gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if gemini_key:
         try:
             from google import genai  # type: ignore
 
-            client = genai.Client(api_key=api_key)
-            prompt = (
-                f"Bạn là Thỏ Mây dễ thương trong app học tiếng Việt cho trẻ mầm non. "
-                f"Hãy nói 1 câu thật ngắn gọn, vui vẻ bằng tiếng Việt với bé {name} (chế độ: {mode})."
-            )
+            client = genai.Client(api_key=gemini_key)
             resp = client.models.generate_content(
                 model="gemini-2.5-flash",
-                contents=prompt,
+                contents=system_msg,
             )
             if getattr(resp, "text", None):
                 return {"text": resp.text.strip(), "source": "gemini"}
