@@ -232,3 +232,32 @@ export const LEARNING_RESOURCES: LearningResourceItem[] = [
     url: "https://drive.google.com/drive/folders/1-sx6fsddbTwe0qORdvNT4vQ5vcu1rz8B",
   },
 ];
+
+export const WORLD_RESOURCE_MAP: Record<string, string[]> = {
+  "vuon-chu-cai": ["vn-letters", "vn-wheel", "vn-flashcards", "vn-letter-hunt", "vn-vowels-color"],
+  "the-gioi-con-vat": ["vn-theme-cards", "iq-find-shape", "skills-audio-stories"],
+  "khu-vuon-tu-ngu": ["vn-theme-cards", "vn-word-connect", "vn-simple-words", "vn-daily-reading"],
+  "ngoi-nha-dau-thanh": ["vn-spelling-1", "vn-spelling-board", "vn-reading-book", "vn-dictation", "vn-handwriting"],
+  "goc-ke-chuyen": ["skills-audio-stories", "skills-poems", "skills-life"],
+  "dao-toan-hoc": [
+    "math-counting",
+    "math-count-100",
+    "math-add-sub-1",
+    "math-add-sub-2",
+    "math-prev-next",
+    "math-split-merge",
+    "math-clock",
+    "math-thinking-mix",
+    "math-auto-gen",
+  ],
+  "xuong-kham-pha": ["iq-60-test", "iq-365-days", "iq-find-shape", "iq-logic-games", "iq-brain-riddles"],
+};
+
+export function getResourcesForWorld(worldSlug: string): LearningResourceItem[] {
+  const ids = WORLD_RESOURCE_MAP[worldSlug];
+  if (!ids || ids.length === 0) {
+    return LEARNING_RESOURCES.slice(0, 4);
+  }
+  const byId = new Map(LEARNING_RESOURCES.map((item) => [item.id, item]));
+  return ids.map((id) => byId.get(id)).filter((x): x is LearningResourceItem => Boolean(x));
+}

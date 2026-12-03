@@ -122,7 +122,7 @@ class AudioEngine {
       try {
         const audio = new Audio(`${BASE_PATH}${audioPath}`);
         this.currentAudio = audio;
-        audio.playbackRate = 0.96;
+        audio.playbackRate = 1.0;
         audio.onended = () => {
           if (this.currentAudio === audio) this.currentAudio = null;
           if (onEnd) onEnd();

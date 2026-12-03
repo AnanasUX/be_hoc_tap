@@ -238,6 +238,30 @@ PHRASES = [
     "Giỏi quá! Đồng hồ chỉ 3 giờ đúng đây rồi!",
     "Kim ngắn chỉ số 3, kim dài chỉ số 12 nha bé!",
     "Wow! Con đã khám phá xong Toán tư duy & IQ rồi! Giỏi quá!",
+    # Figma Mini-Games: Đảo toán học (M01-M05), Ghép đôi (B04), Phân loại (B06)
+    "Chào mừng bé đến với Đảo toán học! Qua 3 vòng để mở rương kho báu nhé!",
+    "Vòng 1: Có mấy vỏ sò? Bé hãy chạm vào từng vỏ sò để đếm, rồi chọn số bên dưới nhé!",
+    "Một!",
+    "Hai!",
+    "Ba!",
+    "Bốn!",
+    "Giỏi quá! Có tất cả 3 vỏ sò!",
+    "Bé hãy chạm đủ vào từng vỏ sò trước rồi chọn số nhé!",
+    "Vòng 2: Bên nào nhiều hơn? Bé hãy chạm vào giỏ có nhiều sao biển hơn nhé!",
+    "Tuyệt vời! Giỏ này có nhiều sao biển hơn!",
+    "Bé thử đếm số sao biển ở mỗi giỏ xem bên nào nhiều hơn nha!",
+    "Vòng 3: Tiếp theo là gì? Bé hãy nhìn dãy hình lặp lại, rồi chạm hình còn thiếu nhé!",
+    "Vỏ sò",
+    "Sao biển",
+    "Chính xác! Quy luật là vỏ sò rồi đến sao biển!",
+    "Bé nhìn kỹ lại thứ tự: vỏ sò, sao biển, vỏ sò, rồi đến gì nhỉ?",
+    "Hoan hô! Bé đã tìm thấy kho báu và nhận được 3 ngôi sao lấp lánh!",
+    "Ghép hoa và thường! Bé hãy chọn một chữ hoa và một chữ thường giống nhau nhé!",
+    "Đúng cặp rồi! Bé giỏi quá!",
+    "Chưa đúng cặp rồi! Bé nhìn kỹ lại chữ hoa và chữ thường nhé!",
+    "Phân loại vào giỏ! Bé hãy chạm vào đồ vật rồi chạm vào giỏ đúng nhóm nhé!",
+    "Đúng giỏ rồi! Bé thật thông minh!",
+    "Ồ chưa đúng giỏ rồi! Bé nghĩ xem đồ vật này thuộc nhóm nào nhé!",
 ]
 
 
@@ -268,7 +292,11 @@ def synthesize_phrase(
         wav_path = os.path.splitext(filepath)[0] + ".wav"
         kwargs = {"text": phrase}
         if voice:
-            kwargs["voice"] = voice
+            kwargs["voice"] = (
+                vieneu_tts.get_preset_voice(voice)
+                if hasattr(vieneu_tts, "get_preset_voice")
+                else voice
+            )
         audio = vieneu_tts.infer(**kwargs)
         vieneu_tts.save(audio, wav_path)
         return os.path.basename(wav_path)
@@ -321,7 +349,7 @@ def generate_all(engine: str = "vieneu", voice: Optional[str] = None, force: boo
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Generate Vietnamese AI audio using VieNeu-TTS or gTTS")
     parser.add_argument("--engine", choices=["vieneu", "gtts"], default="vieneu", help="TTS engine")
-    parser.add_argument("--voice", default=None, help="VieNeu-TTS preset voice name (e.g. 'Ngọc Huyền', 'Minh Quân')")
+    parser.add_argument("--voice", default="Ngoc", help="VieNeu-TTS preset voice name (default: 'Ngoc' - Bích Ngọc nữ miền Bắc)")
     parser.add_argument("--force", action="store_true", help="Regenerate existing audio files")
     args = parser.parse_args()
     generate_all(engine=args.engine, voice=args.voice, force=args.force)

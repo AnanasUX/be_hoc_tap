@@ -4,9 +4,12 @@ import React, { useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Volume2, VolumeX } from "lucide-react";
 import { GameEngine } from "@/components/GameEngine";
+import MathIslandGame from "@/components/MathIslandGame";
+import MiniGameStage, { MiniGameMode } from "@/components/MiniGameStage";
 import { ParentModal } from "@/components/ParentModal";
 import { FullscreenToggle } from "@/components/ViewportStage";
 import { generateCompanionReply } from "@/lib/aiCompanion";
+import { getResourcesForWorld } from "@/lib/learningResources";
 import {
   fetchParentSettings,
   fetchProgress,
@@ -68,6 +71,10 @@ export default function HomePage() {
     null
   );
   const [activeLesson, setActiveLesson] = useState<Lesson | null>(null);
+  const [mathIslandOpen, setMathIslandOpen] = useState(false);
+  const [activeMiniGame, setActiveMiniGame] = useState<MiniGameMode | null>(
+    null
+  );
   const [greetingText, setGreetingText] = useState<string>(
     "Hôm nay bé muốn khám phá gì?"
   );
@@ -129,14 +136,15 @@ export default function HomePage() {
 
   const handleOpenMathIsland = () => {
     audioEngine.playTap();
-    const wordTopic = topics.find((t) => t.slug === "khu-vuon-tu-ngu") || topics[2];
-    const mathLesson =
-      wordTopic?.lessons.find((l) => l.slug === "toan-tu-duy-iq") ||
-      wordTopic?.lessons[wordTopic.lessons.length - 1];
-    if (wordTopic && mathLesson) {
-      setSelectedTopic(wordTopic);
-      setActiveLesson(mathLesson);
-    }
+    setMathIslandOpen(true);
+  };
+
+  const handleAwardBonusStars = async (starsEarned: number) => {
+    const updated = await updateStudent({
+      stars: student.stars + starsEarned,
+      flowers: student.flowers + 1,
+    });
+    setStudent(updated);
   };
 
   const handleContinueLearning = () => {
@@ -180,6 +188,37 @@ export default function HomePage() {
 
   const isLessonCompleted = (lessonId: number) =>
     progress.some((p) => p.lesson_id === lessonId && p.completed);
+
+  // If playing Đảo toán học (M01-M05), render MathIslandGame in full stage
+  if (mathIslandOpen) {
+    return (
+      <div
+        className="d-flex flex-column flex-grow-1 min-h-0 h-100 overflow-hidden"
+        style={{ background: "#fcfbfe", gridRow: "1 / -1" }}
+      >
+        <MathIslandGame
+          onBack={() => setMathIslandOpen(false)}
+          onAwardStars={handleAwardBonusStars}
+        />
+      </div>
+    );
+  }
+
+  // If playing a Figma mini-game (B04 Ghép đôi / B06 Phân loại), render MiniGameStage
+  if (activeMiniGame) {
+    return (
+      <div
+        className="d-flex flex-column flex-grow-1 min-h-0 h-100 overflow-hidden"
+        style={{ background: "var(--bvh-bg-warm)", gridRow: "1 / -1" }}
+      >
+        <MiniGameStage
+          mode={activeMiniGame}
+          onBack={() => setActiveMiniGame(null)}
+          onAwardStars={handleAwardBonusStars}
+        />
+      </div>
+    );
+  }
 
   // If playing a lesson, render GameEngine directly in full stage
   if (activeLesson) {
@@ -412,6 +451,54 @@ export default function HomePage() {
               </div>
             </div>
 
+            {/* Figma Mini-games + Kho học liệu đi kèm */}
+            <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 shrink-0">
+              <div className="d-flex flex-wrap align-items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    audioEngine.playTap();
+                    setActiveMiniGame("match_case");
+                  }}
+                  className="bvh-btn-surface px-3 py-1.5 text-xs font-extrabold"
+                  style={{ background: "#eae2fa", borderColor: "#d9cef7" }}
+                >
+                  Aa Ghép hoa &amp; thường →
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    audioEngine.playTap();
+                    setActiveMiniGame("sort_basket");
+                  }}
+                  className="bvh-btn-surface px-3 py-1.5 text-xs font-extrabold"
+                  style={{ background: "#ffe3d3", borderColor: "#fbd1b9" }}
+                >
+                  🍓 Phân loại vào giỏ →
+                </button>
+              </div>
+              <div className="d-flex flex-wrap align-items-center gap-1.5">
+                {getResourcesForWorld(selectedTopic.slug)
+                  .slice(0, 2)
+                  .map((res) => (
+                    <a
+                      key={res.id}
+                      href={res.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-2.5 py-1 rounded-full text-[11px] font-bold text-decoration-none"
+                      style={{
+                        background: "#ffffff",
+                        border: "1px solid var(--bvh-line)",
+                        color: "var(--bvh-primary)",
+                      }}
+                    >
+                      📚 {res.title}
+                    </a>
+                  ))}
+              </div>
+            </div>
+
             {/* Lesson Selection Grid */}
             <div className="row g-2 g-md-3 flex-grow-1 align-content-start">
               {selectedTopic.lessons.map((lesson, idx) => {
@@ -554,9 +641,13 @@ export default function HomePage() {
 
               {/* Xưởng khám phá */}
               <div className="col-6 col-sm-4 d-flex">
-                <div
+                <button
+                  type="button"
+                  onClick={() => {
+                    audioEngine.playTap();
+                    setActiveMiniGame("sort_basket");
+                  }}
                   className="ds-zone-card flex-row justify-content-start gap-2 gap-md-3"
-                  style={{ opacity: 0.85, cursor: "default" }}
                 >
                   <img
                     src={`${BASE_PATH}/figma/world-xuong-kham-pha.png`}
@@ -574,12 +665,12 @@ export default function HomePage() {
                     </div>
                     <div
                       className="font-bold text-[11px] sm:text-xs"
-                      style={{ color: "var(--bvh-muted-purple)" }}
+                      style={{ color: "var(--bvh-purple)" }}
                     >
-                      Sắp có
+                      Phân loại &amp; Ghép đôi
                     </div>
                   </div>
-                </div>
+                </button>
               </div>
             </div>
           </div>
