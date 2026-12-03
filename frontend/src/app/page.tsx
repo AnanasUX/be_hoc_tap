@@ -5,9 +5,12 @@ import { motion } from "framer-motion";
 import { Volume2, VolumeX } from "lucide-react";
 import { GameEngine } from "@/components/GameEngine";
 import BubbleCatchGame from "@/components/BubbleCatchGame";
+import ClockGame from "@/components/ClockGame";
 import DragDropToneGame from "@/components/DragDropToneGame";
+import KaraokeStoryGame from "@/components/KaraokeStoryGame";
 import MathIslandGame from "@/components/MathIslandGame";
 import MiniGameStage, { MiniGameMode } from "@/components/MiniGameStage";
+import SplitMergeMathGame from "@/components/SplitMergeMathGame";
 import TracingCanvasGame from "@/components/TracingCanvasGame";
 import { ParentModal } from "@/components/ParentModal";
 import { FullscreenToggle } from "@/components/ViewportStage";
@@ -79,7 +82,7 @@ export default function HomePage() {
     null
   );
   const [arcadeGame, setArcadeGame] = useState<
-    "tracing" | "drag_tone" | "bubble_catch" | null
+    "tracing" | "drag_tone" | "bubble_catch" | "clock" | "split_merge" | "karaoke" | null
   >(null);
   const [greetingText, setGreetingText] = useState<string>(
     "Hôm nay bé muốn khám phá gì?"
@@ -230,6 +233,45 @@ export default function HomePage() {
         style={{ background: "var(--bvh-bg-warm)", gridRow: "1 / -1" }}
       >
         <BubbleCatchGame
+          onBack={() => setArcadeGame(null)}
+          onAwardStars={handleAwardBonusStars}
+        />
+      </div>
+    );
+  }
+  if (arcadeGame === "clock") {
+    return (
+      <div
+        className="d-flex flex-column flex-grow-1 min-h-0 h-100 overflow-hidden"
+        style={{ background: "var(--bvh-bg-warm)", gridRow: "1 / -1" }}
+      >
+        <ClockGame
+          onBack={() => setArcadeGame(null)}
+          onAwardStars={handleAwardBonusStars}
+        />
+      </div>
+    );
+  }
+  if (arcadeGame === "split_merge") {
+    return (
+      <div
+        className="d-flex flex-column flex-grow-1 min-h-0 h-100 overflow-hidden"
+        style={{ background: "var(--bvh-bg-warm)", gridRow: "1 / -1" }}
+      >
+        <SplitMergeMathGame
+          onBack={() => setArcadeGame(null)}
+          onAwardStars={handleAwardBonusStars}
+        />
+      </div>
+    );
+  }
+  if (arcadeGame === "karaoke") {
+    return (
+      <div
+        className="d-flex flex-column flex-grow-1 min-h-0 h-100 overflow-hidden"
+        style={{ background: "var(--bvh-bg-warm)", gridRow: "1 / -1" }}
+      >
+        <KaraokeStoryGame
           onBack={() => setArcadeGame(null)}
           onAwardStars={handleAwardBonusStars}
         />
@@ -866,10 +908,10 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Section Header: Chọn một thế giới + Xem bản đồ */}
-            <div className="d-flex align-items-center justify-content-between shrink-0">
+            {/* Section Header: Chọn một thế giới + Game nhanh + Xem bản đồ */}
+            <div className="d-flex align-items-center justify-content-between gap-2 shrink-0">
               <h3
-                className="m-0 font-black"
+                className="m-0 font-black whitespace-nowrap"
                 style={{
                   color: "var(--bvh-text-purple)",
                   fontSize: "clamp(0.95rem, 1.6vw, 1.45rem)",
@@ -877,21 +919,68 @@ export default function HomePage() {
               >
                 Chọn một thế giới
               </h3>
-              <button
-                type="button"
-                onClick={() => {
-                  audioEngine.playTap();
-                  setViewMode("world_map");
-                }}
-                className="px-3 py-1 rounded-full font-extrabold text-xs sm:text-sm border cursor-pointer"
-                style={{
-                  background: "var(--bvh-purple-soft)",
-                  borderColor: "var(--bvh-purple-border)",
-                  color: "var(--bvh-purple)",
-                }}
-              >
-                Xem bản đồ →
-              </button>
+              <div className="d-flex align-items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    audioEngine.playTap();
+                    setArcadeGame("clock");
+                  }}
+                  className="d-none d-sm-inline-flex px-2.5 py-1 rounded-full font-extrabold text-xs border cursor-pointer"
+                  style={{
+                    background: "#dff2fc",
+                    borderColor: "#bae6fd",
+                    color: "#183d33",
+                  }}
+                >
+                  🕰️ Xem giờ
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    audioEngine.playTap();
+                    setArcadeGame("split_merge");
+                  }}
+                  className="d-none d-sm-inline-flex px-2.5 py-1 rounded-full font-extrabold text-xs border cursor-pointer"
+                  style={{
+                    background: "#dff0d7",
+                    borderColor: "#cdddce",
+                    color: "#175e4c",
+                  }}
+                >
+                  🍎 Tách gộp
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    audioEngine.playTap();
+                    setArcadeGame("karaoke");
+                  }}
+                  className="d-none d-md-inline-flex px-2.5 py-1 rounded-full font-extrabold text-xs border cursor-pointer"
+                  style={{
+                    background: "#fff2cc",
+                    borderColor: "#ffda69",
+                    color: "#183d33",
+                  }}
+                >
+                  🎵 Karaoke
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    audioEngine.playTap();
+                    setViewMode("world_map");
+                  }}
+                  className="px-3 py-1 rounded-full font-extrabold text-xs sm:text-sm border cursor-pointer"
+                  style={{
+                    background: "var(--bvh-purple-soft)",
+                    borderColor: "var(--bvh-purple-border)",
+                    color: "var(--bvh-purple)",
+                  }}
+                >
+                  Xem bản đồ →
+                </button>
+              </div>
             </div>
 
             {/* 5 World Cards Row */}
