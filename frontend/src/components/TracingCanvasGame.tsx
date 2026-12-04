@@ -266,7 +266,7 @@ export default function TracingCanvasGame({ onBack, onAwardStars }: TracingCanva
     ctx.beginPath();
     ctx.moveTo(x, y);
     ctx.strokeStyle = getActiveColor();
-    ctx.lineWidth = brushSize;
+    ctx.lineWidth = brushSize * 1.8;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
     setIsDrawing(true);
@@ -419,8 +419,8 @@ export default function TracingCanvasGame({ onBack, onAwardStars }: TracingCanva
                       setPenColor(c.hex);
                     }}
                     style={{
-                      width: "28px",
-                      height: "28px",
+                      width: "clamp(28px, 2.2vw, 42px)",
+                      height: "clamp(28px, 2.2vw, 42px)",
                       borderRadius: "999px",
                       background:
                         c.hex === "rainbow"
@@ -536,7 +536,7 @@ export default function TracingCanvasGame({ onBack, onAwardStars }: TracingCanva
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                fontSize: "clamp(9rem, 26vh, 15rem)",
+                fontSize: "clamp(10rem, 48vh, 32rem)",
                 fontWeight: 900,
                 color: "rgba(99, 54, 191, 0.12)",
                 WebkitTextStroke: "3px rgba(99, 54, 191, 0.35)",
@@ -566,8 +566,8 @@ export default function TracingCanvasGame({ onBack, onAwardStars }: TracingCanva
 
           <canvas
             ref={canvasRef}
-            width={640}
-            height={360}
+            width={1280}
+            height={720}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
