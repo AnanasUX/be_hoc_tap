@@ -21,8 +21,13 @@ interface FloatingBubble {
 
 const TARGETS = [
   { char: "A", audio: "Bong bóng bay lên rồi! Con hãy chạm vào bong bóng có chữ A nhé!" },
-  { char: "Ô", audio: "Bong bóng bay lên rồi! Con hãy chạm vào bong bóng chữ Ô đội mũ nhé!" },
+  { char: "Ă", audio: "Chữ Ă" },
+  { char: "Â", audio: "Chữ Â" },
   { char: "B", audio: "Chữ B" },
+  { char: "C", audio: "Chữ C" },
+  { char: "O", audio: "Chữ O" },
+  { char: "Ô", audio: "Bong bóng bay lên rồi! Con hãy chạm vào bong bóng chữ Ô đội mũ nhé!" },
+  { char: "3", audio: "Số 3" },
 ];
 
 const DISTRACTORS = ["A", "Ă", "Â", "B", "O", "Ô", "C", "E", "3"];

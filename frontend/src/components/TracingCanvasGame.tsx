@@ -30,7 +30,13 @@ const TRACE_ITEMS = [
   { char: "4", label: "Số 4", audio: "Số 4", hint: "Nét xiên, nét ngang rồi 1 nét thẳng đứng!" },
   { char: "5", label: "Số 5", audio: "Số 5", hint: "Nét ngang trên, nét thẳng ngắn rồi bụng tròn!" },
   { char: "6", label: "Số 6", audio: "Số 6", hint: "Kéo cong từ trên xuống rồi cuộn tròn ở dưới!" },
+  { char: "7", label: "Số 7", audio: "Số 7", hint: "1 nét ngang trên đầu rồi kéo xiên xuống nhé!" },
   { char: "8", label: "Số 8", audio: "Số 8", hint: "Hai vòng tròn nối tiếp nhau như người tuyết nhé!" },
+  { char: "9", label: "Số 9", audio: "Số 9", hint: "Vẽ vòng tròn trên đầu rồi kéo cong xuống!" },
+  { char: "0", label: "Số 0", audio: "Chữ O", hint: "Vẽ một vòng tròn khép kín thật đều tay!" },
+  { char: "Ê", label: "Chữ Ê", audio: "Chữ E", hint: "Viết chữ E rồi đội chiếc mũ xinh ở trên!" },
+  { char: "L", label: "Chữ L", audio: "Chữ A", hint: "1 nét thẳng xuống rồi gạt ngang sang phải!" },
+  { char: "N", label: "Chữ N", audio: "Chữ M", hint: "Lên thẳng, kéo xiên xuống rồi lại lên thẳng!" },
 ];
 
 interface ColoringItem {
@@ -115,6 +121,59 @@ const COLORING_ITEMS: ColoringItem[] = [
         <circle cx="116" cy="84" r="28" fill="none" stroke="#183d33" strokeWidth="5" />
         <circle cx="160" cy="96" r="24" fill="#ffffff" stroke="#183d33" strokeWidth="5" />
         <line x1="160" y1="158" x2="160" y2="208" stroke="#183d33" strokeWidth="6" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
+    id: "car",
+    label: "Xe ô tô",
+    audio: "Ô tô",
+    hint: "Tô thân xe thật rực rỡ và hai bánh xe màu đen nhé!",
+    renderOutline: () => (
+      <svg viewBox="0 0 320 220" style={{ width: "85%", height: "85%" }}>
+        <path d="M56 140 L72 95 L125 70 L205 70 L248 100 L270 112 L270 140 Z" fill="none" stroke="#183d33" strokeWidth="6" strokeLinejoin="round" />
+        <circle cx="105" cy="148" r="24" fill="#ffffff" stroke="#183d33" strokeWidth="6" />
+        <circle cx="225" cy="148" r="24" fill="#ffffff" stroke="#183d33" strokeWidth="6" />
+        <line x1="160" y1="74" x2="160" y2="106" stroke="#183d33" strokeWidth="4" />
+      </svg>
+    ),
+  },
+  {
+    id: "house",
+    label: "Ngôi nhà",
+    audio: "Bà",
+    hint: "Tô mái nhà màu đỏ và bức tường màu vàng ấm áp nhé!",
+    renderOutline: () => (
+      <svg viewBox="0 0 320 220" style={{ width: "85%", height: "85%" }}>
+        <polygon points="160,30 62,102 258,102" fill="none" stroke="#183d33" strokeWidth="6" strokeLinejoin="round" />
+        <rect x="82" y="102" width="156" height="96" fill="none" stroke="#183d33" strokeWidth="6" />
+        <rect x="138" y="138" width="44" height="60" fill="none" stroke="#183d33" strokeWidth="5" />
+      </svg>
+    ),
+  },
+  {
+    id: "butterfly",
+    label: "Bạn bướm",
+    audio: "Con mèo",
+    hint: "Tô đôi cánh bướm thật nhiều màu sắc cầu vồng nhé!",
+    renderOutline: () => (
+      <svg viewBox="0 0 320 220" style={{ width: "85%", height: "85%" }}>
+        <ellipse cx="160" cy="116" rx="12" ry="52" fill="none" stroke="#183d33" strokeWidth="5" />
+        <path d="M148 92 C86 34, 48 96, 114 122 C72 146, 98 192, 148 144" fill="none" stroke="#183d33" strokeWidth="5" />
+        <path d="M172 92 C234 34, 272 96, 206 122 C248 146, 222 192, 172 144" fill="none" stroke="#183d33" strokeWidth="5" />
+      </svg>
+    ),
+  },
+  {
+    id: "icecream",
+    label: "Cây kem",
+    audio: "Quả dâu tây",
+    hint: "Tô viên kem vị dâu hồng hoặc socola thật mát lạnh nhé!",
+    renderOutline: () => (
+      <svg viewBox="0 0 320 220" style={{ width: "85%", height: "85%" }}>
+        <polygon points="114,104 206,104 160,202" fill="none" stroke="#183d33" strokeWidth="6" strokeLinejoin="round" />
+        <circle cx="160" cy="76" r="42" fill="none" stroke="#183d33" strokeWidth="6" />
+        <circle cx="160" cy="28" r="10" fill="none" stroke="#183d33" strokeWidth="4" />
       </svg>
     ),
   },

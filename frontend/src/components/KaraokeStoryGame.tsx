@@ -31,6 +31,36 @@ const STORY_SCENES = [
     afterEmoji: "🐰🥕💖",
     praise: "Đúng rồi! Thỏ con thích ăn củ cà rốt giòn tan!",
   },
+  {
+    title: "Gấu con chia bánh mật ong",
+    lyrics: ["Gấu", "con", "có", "chiếc", "bánh", "thơm", "chia", "cho", "bạn", "Sóc!"],
+    audio: "Gấu con có một chiếc bánh mật ong thơm phức và gặp bạn Sóc đang đói. Gấu con nên làm gì nhỉ?",
+    actionEmoji: "🍯",
+    actionLabel: "Chia sẻ cùng bạn",
+    beforeEmoji: "🐻🍰🐿️",
+    afterEmoji: "🐻🤝🐿️✨",
+    praise: "Bé ngoan quá! Biết chia sẻ thật là đáng yêu!",
+  },
+  {
+    title: "Gà trống gọi ông mặt trời",
+    lyrics: ["Ò", "ó", "o!", "Gà", "trống", "cất", "tiếng", "gọi", "mặt", "trời", "lên!"],
+    audio: "Mặt trời",
+    actionEmoji: "☀️",
+    actionLabel: "Đánh thức mặt trời",
+    beforeEmoji: "🐓🌙",
+    afterEmoji: "🐓☀️🌈",
+    praise: "Tuyệt vời! Ông mặt trời tỏa nắng ấm áp rồi!",
+  },
+  {
+    title: "Mèo con rửa mặt sạch sẽ",
+    lyrics: ["Meo", "meo", "meo!", "Rửa", "mặt", "như", "mèo", "thật", "sạch", "xinh!"],
+    audio: "Meo meo! Giỏi quá đi mất!",
+    actionEmoji: "🧼",
+    actionLabel: "Giúp mèo rửa mặt",
+    beforeEmoji: "😿💦",
+    afterEmoji: "😺✨🎀",
+    praise: "Hoan hô! Bạn Mèo con sạch sẽ đáng yêu quá!",
+  },
 ];
 
 export default function KaraokeStoryGame({ onBack, onAwardStars }: KaraokeStoryGameProps) {

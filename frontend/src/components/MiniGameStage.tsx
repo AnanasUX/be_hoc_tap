@@ -29,6 +29,26 @@ const MATCH_ROUNDS = [
     lower: ["ô", "o"],
     pairs: { O: "o", Ô: "ô" } as Record<string, string>,
   },
+  {
+    upper: ["C", "D"],
+    lower: ["d", "c"],
+    pairs: { C: "c", D: "d" } as Record<string, string>,
+  },
+  {
+    upper: ["Đ", "E"],
+    lower: ["e", "đ"],
+    pairs: { Đ: "đ", E: "e" } as Record<string, string>,
+  },
+  {
+    upper: ["G", "H"],
+    lower: ["h", "g"],
+    pairs: { G: "g", H: "h" } as Record<string, string>,
+  },
+  {
+    upper: ["M", "N"],
+    lower: ["n", "m"],
+    pairs: { M: "m", N: "n" } as Record<string, string>,
+  },
 ];
 
 const SORT_ITEMS = [
@@ -36,6 +56,12 @@ const SORT_ITEMS = [
   { id: "teddy", emoji: "🧸", label: "Gấu bông", group: "toy" },
   { id: "apple", emoji: "🍎", label: "Quả táo", group: "fruit" },
   { id: "car", emoji: "🚗", label: "Ô tô", group: "toy" },
+  { id: "orange", emoji: "🍊", label: "Quả cam", group: "fruit" },
+  { id: "ball", emoji: "⚽", label: "Quả bóng", group: "toy" },
+  { id: "banana", emoji: "🍌", label: "Quả chuối", group: "fruit" },
+  { id: "robot", emoji: "🤖", label: "Rô-bốt", group: "toy" },
+  { id: "grape", emoji: "🍇", label: "Chùm nho", group: "fruit" },
+  { id: "puzzle", emoji: "🧩", label: "Xếp hình", group: "toy" },
 ];
 
 export default function MiniGameStage({ mode, onBack, onAwardStars }: MiniGameStageProps) {
