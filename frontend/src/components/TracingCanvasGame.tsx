@@ -16,11 +16,21 @@ const TRACE_ITEMS = [
   { char: "Â", label: "Chữ Â", audio: "Chữ Â", hint: "Viết chữ A rồi đội chiếc nón xinh ở trên đầu!" },
   { char: "B", label: "Chữ B", audio: "Chữ B", hint: "1 nét thẳng đứng và 2 vòng cong bên phải!" },
   { char: "C", label: "Chữ C", audio: "Chữ C", hint: "Vẽ một nét cong hở sang bên phải như vầng trăng khuyết!" },
+  { char: "D", label: "Chữ D", audio: "Chữ D", hint: "1 nét thẳng đứng rồi 1 vòng cong lớn bên phải!" },
+  { char: "Đ", label: "Chữ Đ", audio: "Chữ Đ", hint: "Viết chữ D rồi thêm nét ngang nhỏ ở giữa nhé!" },
+  { char: "E", label: "Chữ E", audio: "Chữ E", hint: "1 nét thẳng đứng và 3 nét ngang đều nhau!" },
+  { char: "G", label: "Chữ G", audio: "Chữ G", hint: "Vẽ nét cong tròn như chữ C rồi gạt ngang vào trong!" },
+  { char: "H", label: "Chữ H", audio: "Chữ H", hint: "2 nét thẳng song song nối bằng 1 nét ngang ở giữa!" },
+  { char: "M", label: "Chữ M", audio: "Chữ M", hint: "Lên núi, xuống thung lũng, lên núi rồi xuống nhé!" },
   { char: "O", label: "Chữ O", audio: "Chữ O", hint: "Vẽ một vòng tròn khép kín như quả trứng gà!" },
   { char: "Ô", label: "Chữ Ô", audio: "Chữ Ô", hint: "Chữ O tròn rồi đội thêm chiếc mũ nhỏ xinh nhé!" },
   { char: "1", label: "Số 1", audio: "Số 1", hint: "1 nét xiên ngắn rồi 1 nét thẳng đứng xuống!" },
   { char: "2", label: "Số 2", audio: "Số 2", hint: "Nét cong trên đầu rồi kéo ngang ở chân số 2!" },
   { char: "3", label: "Số 3", audio: "Số 3", hint: "Hai nét cong nối tiếp nhau thật tròn nhé!" },
+  { char: "4", label: "Số 4", audio: "Số 4", hint: "Nét xiên, nét ngang rồi 1 nét thẳng đứng!" },
+  { char: "5", label: "Số 5", audio: "Số 5", hint: "Nét ngang trên, nét thẳng ngắn rồi bụng tròn!" },
+  { char: "6", label: "Số 6", audio: "Số 6", hint: "Kéo cong từ trên xuống rồi cuộn tròn ở dưới!" },
+  { char: "8", label: "Số 8", audio: "Số 8", hint: "Hai vòng tròn nối tiếp nhau như người tuyết nhé!" },
 ];
 
 interface ColoringItem {

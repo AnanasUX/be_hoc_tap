@@ -12,6 +12,13 @@ const ROUNDS = [
   { total: 5, leftCount: 2, emoji: "🍎", itemLabel: "quả táo", audio: "Hai quả táo cộng thêm ba quả táo bằng mấy quả táo nhỉ?" },
   { total: 6, leftCount: 4, emoji: "🍓", itemLabel: "quả dâu", audio: "Toán tách gộp: Gộp 4 và 2 được mấy nhỉ?" },
   { total: 7, leftCount: 3, emoji: "🍊", itemLabel: "quả cam", audio: "Bé hãy thêm quả cam vào giỏ bên phải để gộp lại đủ 7 quả nhé!" },
+  { total: 8, leftCount: 5, emoji: "🍌", itemLabel: "quả chuối", audio: "Gộp 5 quả chuối với mấy quả chuối để được 8 quả nhỉ?" },
+  { total: 9, leftCount: 4, emoji: "🍉", itemLabel: "miếng dưa", audio: "Gộp 4 với mấy để được 9 nhỉ?" },
+  { total: 10, leftCount: 6, emoji: "🍇", itemLabel: "chùm nho", audio: "Gộp 6 với mấy để tròn 10 nào bé ơi!" },
+  { total: 5, leftCount: 1, emoji: "⭐", itemLabel: "ngôi sao", audio: "1 cộng mấy bằng 5 nhỉ?" },
+  { total: 6, leftCount: 3, emoji: "🌸", itemLabel: "bông hoa", audio: "3 thêm mấy để đủ 6 bông hoa?" },
+  { total: 8, leftCount: 2, emoji: "🐚", itemLabel: "vỏ sò", audio: "2 vỏ sò thêm mấy vỏ sò để thành 8?" },
+  { total: 10, leftCount: 5, emoji: "🦋", itemLabel: "bạn bướm", audio: "5 cộng 5 bằng mấy nhỉ? Bé thêm đủ 10 bạn bướm nhé!" },
 ];
 
 export default function SplitMergeMathGame({ onBack, onAwardStars }: SplitMergeMathGameProps) {

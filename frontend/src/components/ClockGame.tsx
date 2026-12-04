@@ -13,6 +13,10 @@ const CLOCK_ROUNDS = [
   { targetHour: 6, prompt: "Bé hãy xoay kim ngắn chỉ đúng 6 giờ nhé!", audio: "6 giờ" },
   { targetHour: 9, prompt: "Bé hãy xoay kim ngắn chỉ đúng 9 giờ nhé!", audio: "9 giờ" },
   { targetHour: 12, prompt: "Bé hãy xoay kim ngắn chỉ đúng 12 giờ trưa nhé!", audio: "Giỏi quá! Đồng hồ chỉ 3 giờ đúng đây rồi!" },
+  { targetHour: 2, prompt: "Bé hãy xoay kim ngắn chỉ đúng 2 giờ chiều nhé!", audio: "Hai!" },
+  { targetHour: 4, prompt: "Bé hãy xoay kim ngắn chỉ đúng 4 giờ nhé!", audio: "Bốn!" },
+  { targetHour: 8, prompt: "Bé hãy xoay kim ngắn chỉ đúng 8 giờ tối nhé!", audio: "Bé hãy tìm chiếc đồng hồ chỉ 3 giờ đúng nhé!" },
+  { targetHour: 10, prompt: "Bé hãy xoay kim ngắn chỉ đúng 10 giờ nhé!", audio: "Kim ngắn chỉ số 3, kim dài chỉ số 12 nha bé!" },
 ];
 
 export default function ClockGame({ onBack, onAwardStars }: ClockGameProps) {
