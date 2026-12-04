@@ -12,6 +12,7 @@ import MathIslandGame from "@/components/MathIslandGame";
 import MiniGameStage, { MiniGameMode } from "@/components/MiniGameStage";
 import SplitMergeMathGame from "@/components/SplitMergeMathGame";
 import TracingCanvasGame from "@/components/TracingCanvasGame";
+import WordGuessGame from "@/components/WordGuessGame";
 import { ParentModal } from "@/components/ParentModal";
 import { FullscreenToggle } from "@/components/ViewportStage";
 import { generateCompanionReply } from "@/lib/aiCompanion";
@@ -82,7 +83,7 @@ export default function HomePage() {
     null
   );
   const [arcadeGame, setArcadeGame] = useState<
-    "tracing" | "drag_tone" | "bubble_catch" | "clock" | "split_merge" | "karaoke" | null
+    "tracing" | "word_guess" | "drag_tone" | "bubble_catch" | "clock" | "split_merge" | "karaoke" | null
   >(null);
   const [greetingText, setGreetingText] = useState<string>(
     "Hôm nay bé muốn khám phá gì?"
@@ -207,6 +208,19 @@ export default function HomePage() {
         style={{ background: "var(--bvh-bg-warm)", gridRow: "1 / -1" }}
       >
         <TracingCanvasGame
+          onBack={() => setArcadeGame(null)}
+          onAwardStars={handleAwardBonusStars}
+        />
+      </div>
+    );
+  }
+  if (arcadeGame === "word_guess") {
+    return (
+      <div
+        className="d-flex flex-column flex-grow-1 min-h-0 h-100 overflow-hidden"
+        style={{ background: "var(--bvh-bg-warm)", gridRow: "1 / -1" }}
+      >
+        <WordGuessGame
           onBack={() => setArcadeGame(null)}
           onAwardStars={handleAwardBonusStars}
         />
@@ -855,20 +869,30 @@ export default function HomePage() {
                 <div className="d-flex flex-wrap flex-sm-nowrap gap-1.5 mt-1">
                   <button
                     type="button"
-                    onClick={handleOpenMathIsland}
+                    onClick={() => {
+                      audioEngine.playTap();
+                      setArcadeGame("tracing");
+                    }}
                     className="bvh-btn-primary px-3 py-1.5 sm:py-2 text-xs sm:text-sm"
                   >
-                    Mở thử thách →
+                    ✏️ Bài tô của bé
                   </button>
                   <button
                     type="button"
                     onClick={() => {
                       audioEngine.playTap();
-                      setArcadeGame("tracing");
+                      setArcadeGame("word_guess");
                     }}
+                    className="bvh-btn-teal px-3 py-1.5 sm:py-2 text-xs sm:text-sm"
+                  >
+                    🔤 Đoán từ vui
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleOpenMathIsland}
                     className="bvh-btn-surface px-2.5 py-1.5 sm:py-2 text-xs sm:text-sm"
                   >
-                    ✏️ Tô nét
+                    🏝️ Đảo toán
                   </button>
                   <button
                     type="button"
@@ -876,19 +900,9 @@ export default function HomePage() {
                       audioEngine.playTap();
                       setArcadeGame("drag_tone");
                     }}
-                    className="bvh-btn-surface px-2.5 py-1.5 sm:py-2 text-xs sm:text-sm"
+                    className="bvh-btn-surface px-2.5 py-1.5 sm:py-2 text-xs sm:text-sm d-none d-md-inline-flex"
                   >
-                    🧲 Kéo thả
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      audioEngine.playTap();
-                      setArcadeGame("bubble_catch");
-                    }}
-                    className="bvh-btn-surface px-2.5 py-1.5 sm:py-2 text-xs sm:text-sm"
-                  >
-                    🫧 Bắt bóng
+                    🧲 Ghép dấu
                   </button>
                 </div>
               </div>

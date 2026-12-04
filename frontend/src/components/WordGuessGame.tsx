@@ -1,0 +1,416 @@
+"use client";
+
+import React, { useEffect, useMemo, useState } from "react";
+import { motion } from "framer-motion";
+import { audioEngine } from "@/lib/audioEngine";
+
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
+
+interface WordGuessGameProps {
+  onBack: () => void;
+  onAwardStars: (stars: number) => void;
+}
+
+interface WordItem {
+  word: string;
+  letters: string[];
+  distractors: string[];
+  emoji: string;
+  riddle: string;
+  audioPrompt: string;
+  praise: string;
+}
+
+const WORD_BANK: WordItem[] = [
+  {
+    word: "CÁ",
+    letters: ["C", "Á"],
+    distractors: ["B", "O"],
+    emoji: "🐟",
+    riddle: "Bạn gì bơi lội dưới nước xanh mát nhỉ?",
+    audioPrompt: "Bơi dưới nước xanh mát! Con hãy tìm bạn Cá nhé!",
+    praise: "Tuyệt vời! Bạn Cá đang bơi tung tăng kìa!",
+  },
+  {
+    word: "BÀ",
+    letters: ["B", "À"],
+    distractors: ["C", "Á"],
+    emoji: "👵",
+    riddle: "Bờ a ba huyền gì nào bé ơi?",
+    audioPrompt: "Bờ a ba huyền Bà! Bé hãy chọn đúng chữ Bà có dấu huyền nhé!",
+    praise: "Giỏi quá! Bờ a ba huyền Bà chính xác rồi!",
+  },
+  {
+    word: "MẸ",
+    letters: ["M", "Ẹ"],
+    distractors: ["B", "Á"],
+    emoji: "👩",
+    riddle: "Người luôn yêu thương và chăm sóc bé mỗi ngày?",
+    audioPrompt: "Tiếng Mẹ có dấu nặng chấm tròn ở dưới chữ e! Bé chọn chữ Mẹ nhé!",
+    praise: "Đúng rồi! Chữ Mẹ có dấu nặng thật ấm áp!",
+  },
+  {
+    word: "TÁO",
+    letters: ["T", "Á", "O"],
+    distractors: ["B", "C", "M"],
+    emoji: "🍎",
+    riddle: "Quả gì màu đỏ ngon lành, ăn giòn ngọt?",
+    audioPrompt: "Đâu là quả táo đỏ ngon lành nhỉ?",
+    praise: "Tuyệt vời! Quả táo đỏ mọng đây rồi!",
+  },
+  {
+    word: "MÈO",
+    letters: ["M", "È", "O"],
+    distractors: ["C", "Á", "T"],
+    emoji: "🐱",
+    riddle: "Con gì kêu meo meo, thích bắt chuột?",
+    audioPrompt: "Meo meo! Bạn Mèo con ở đâu rồi nhỉ?",
+    praise: "Meo meo! Giỏi quá đi mất!",
+  },
+  {
+    word: "CAM",
+    letters: ["C", "A", "M"],
+    distractors: ["T", "O", "B"],
+    emoji: "🍊",
+    riddle: "Quả tròn màu cam, vắt nước uống thật mát!",
+    audioPrompt: "Quả cam",
+    praise: "Hoan hô! Đúng là quả cam rồi!",
+  },
+  {
+    word: "VỊT",
+    letters: ["V", "Ị", "T"],
+    distractors: ["M", "A", "C"],
+    emoji: "🦆",
+    riddle: "Bạn gì kêu cạp cạp, thích bơi dưới ao?",
+    audioPrompt: "Con vịt",
+    praise: "Giỏi quá! Đúng là bạn vịt rồi!",
+  },
+  {
+    word: "HOA",
+    letters: ["H", "O", "A"],
+    distractors: ["B", "E", "M"],
+    emoji: "🌸",
+    riddle: "Nở rộ ngoài vườn, tỏa hương thơm ngát?",
+    audioPrompt: "Ngoài vườn có bông hoa nhỏ đang khát nước! Bé hãy chọn bình tưới nước giúp cây nhé!",
+    praise: "Tuyệt vời! Bông hoa thật xinh đẹp!",
+  },
+];
+
+interface Tile {
+  uid: string;
+  char: string;
+}
+
+export default function WordGuessGame({ onBack, onAwardStars }: WordGuessGameProps) {
+  const [roundIdx, setRoundIdx] = useState(0);
+  const [slots, setSlots] = useState<(Tile | null)[]>([]);
+  const [solved, setSolved] = useState(false);
+  const [wrongShake, setWrongShake] = useState(false);
+  const [feedback, setFeedback] = useState("");
+  const [completed, setCompleted] = useState(false);
+
+  const item = WORD_BANK[roundIdx];
+
+  const shuffledTiles: Tile[] = useMemo(() => {
+    const all = [...item.letters, ...item.distractors].map((char, i) => ({
+      uid: `${roundIdx}-${i}-${char}`,
+      char,
+    }));
+    // Deterministic-ish shuffle per round
+    return all.sort((a, b) => a.char.localeCompare(b.char) - ((roundIdx % 2) * 2 - 1));
+  }, [item, roundIdx]);
+
+  useEffect(() => {
+    setSlots(Array(item.letters.length).fill(null));
+    setSolved(false);
+    setWrongShake(false);
+    setFeedback(item.riddle);
+    audioEngine.speak(item.audioPrompt);
+  }, [roundIdx, item]);
+
+  const usedUids = new Set(slots.filter((s): s is Tile => s !== null).map((s) => s.uid));
+
+  const checkWord = (nextSlots: (Tile | null)[]) => {
+    if (nextSlots.some((s) => s === null)) return;
+    const formed = nextSlots.map((s) => s!.char).join("");
+    if (formed === item.word) {
+      setSolved(true);
+      setFeedback(item.praise);
+      audioEngine.playCorrect();
+      audioEngine.speak(item.praise);
+      setTimeout(() => {
+        if (roundIdx + 1 < WORD_BANK.length) {
+          setRoundIdx((r) => r + 1);
+        } else {
+          setCompleted(true);
+          audioEngine.playCelebrate();
+          onAwardStars(4);
+        }
+      }, 1500);
+    } else {
+      setWrongShake(true);
+      audioEngine.playEncourage();
+      setFeedback(`Chữ "${formed}" chưa đúng rồi! Chạm vào ô chữ để đổi lại nhé!`);
+      setTimeout(() => setWrongShake(false), 600);
+    }
+  };
+
+  const handleTilePick = (tile: Tile) => {
+    if (solved || usedUids.has(tile.uid)) return;
+    audioEngine.playTap();
+    const emptyIdx = slots.findIndex((s) => s === null);
+    if (emptyIdx === -1) return;
+    const nextSlots = [...slots];
+    nextSlots[emptyIdx] = tile;
+    setSlots(nextSlots);
+    checkWord(nextSlots);
+  };
+
+  const handleSlotClear = (slotIdx: number) => {
+    if (solved || !slots[slotIdx]) return;
+    audioEngine.playTap();
+    const nextSlots = [...slots];
+    nextSlots[slotIdx] = null;
+    setSlots(nextSlots);
+  };
+
+  const handleHintLetter = () => {
+    if (solved) return;
+    audioEngine.playTap();
+    const targetIdx = slots.findIndex((s, i) => s?.char !== item.letters[i]);
+    if (targetIdx === -1) return;
+    const neededChar = item.letters[targetIdx];
+    const available = shuffledTiles.find((t) => t.char === neededChar && !usedUids.has(t.uid));
+    if (!available) return;
+    const nextSlots = [...slots];
+    nextSlots[targetIdx] = available;
+    setSlots(nextSlots);
+    setFeedback(`Thỏ Mây gợi ý chữ "${neededChar}" ở ô số ${targetIdx + 1} nhé!`);
+    checkWord(nextSlots);
+  };
+
+  return (
+    <div
+      style={{
+        height: "100%",
+        width: "100%",
+        display: "flex",
+        flexDirection: "column",
+        gap: "10px",
+        padding: "12px 16px",
+        background: "#fff9ea",
+        overflow: "hidden",
+      }}
+    >
+      {/* Top Bar */}
+      <div style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 }}>
+        <button
+          type="button"
+          onClick={onBack}
+          className="bvh-btn-surface"
+          style={{ width: "44px", height: "44px", borderRadius: "14px", fontWeight: 800 }}
+        >
+          ←
+        </button>
+        <h2 style={{ margin: 0, flex: 1, fontSize: "clamp(1rem, 2vw, 1.35rem)", fontWeight: 800, color: "#183d33" }}>
+          🔤 Đoán từ vui cùng Thỏ Mây
+        </h2>
+        <span
+          style={{
+            background: "#eae2fa",
+            color: "#6336bf",
+            borderRadius: "12px",
+            padding: "6px 12px",
+            fontWeight: 800,
+            fontSize: "13px",
+          }}
+        >
+          Từ {roundIdx + 1} / {WORD_BANK.length}
+        </span>
+        <button
+          type="button"
+          onClick={() => audioEngine.speak(item.audioPrompt)}
+          className="bvh-btn-surface px-3"
+          style={{ height: "40px", fontSize: "13px" }}
+        >
+          ♫ Nghe gợi ý
+        </button>
+      </div>
+
+      {/* Main Arena */}
+      {completed ? (
+        <div
+          style={{
+            flex: 1,
+            background: "#dff0d7",
+            borderRadius: "22px",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: "10px",
+            textAlign: "center",
+            padding: "20px",
+          }}
+        >
+          <span style={{ fontSize: "48px" }}>🏆</span>
+          <h2 style={{ margin: 0, fontSize: "28px", fontWeight: 800, color: "#183d33" }}>
+            Bé đoán đúng hết {WORD_BANK.length} từ rồi! (+4 sao)
+          </h2>
+          <button
+            type="button"
+            onClick={onBack}
+            className="bvh-btn-teal px-4 py-2"
+          >
+            Về trang chủ
+          </button>
+        </div>
+      ) : (
+        <div
+          style={{
+            flex: 1,
+            minHeight: 0,
+            background: "#eae2fa",
+            borderRadius: "22px",
+            padding: "14px",
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "space-between",
+            gap: "10px",
+          }}
+        >
+          {/* Clue + Picture */}
+          <div
+            style={{
+              background: "#ffffff",
+              borderRadius: "18px",
+              padding: "10px 16px",
+              display: "flex",
+              alignItems: "center",
+              gap: "14px",
+            }}
+          >
+            <div
+              style={{
+                width: "68px",
+                height: "68px",
+                borderRadius: "16px",
+                background: "#fff2cc",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: "42px",
+                flexShrink: 0,
+              }}
+            >
+              {item.emoji}
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <span style={{ fontSize: "11px", fontWeight: 800, color: "#6336bf" }}>CÂU ĐỐ ĐOÁN TỪ</span>
+              <div style={{ fontSize: "clamp(0.95rem, 1.6vw, 1.15rem)", fontWeight: 800, color: "#183d33" }}>
+                {feedback}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={handleHintLetter}
+              className="bvh-btn-surface px-3 shrink-0"
+              style={{ height: "38px", fontSize: "12px", background: "#fff2cc", borderColor: "#ffda69" }}
+            >
+              💡 Gợi ý 1 chữ
+            </button>
+          </div>
+
+          {/* Word Slots */}
+          <motion.div
+            animate={wrongShake ? { x: [0, -8, 8, -6, 6, 0] } : {}}
+            transition={{ duration: 0.35 }}
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              gap: "12px",
+            }}
+          >
+            {slots.map((slot, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => handleSlotClear(i)}
+                style={{
+                  width: "clamp(64px, 9vw, 86px)",
+                  height: "clamp(64px, 9vw, 86px)",
+                  borderRadius: "18px",
+                  background: solved ? "#dff0d7" : slot ? "#ffda69" : "#ffffff",
+                  border: solved
+                    ? "3px solid #175e4c"
+                    : slot
+                      ? "2px solid #6336bf"
+                      : "3px dashed #6336bf",
+                  fontSize: "clamp(1.8rem, 3.5vw, 2.6rem)",
+                  fontWeight: 900,
+                  color: "#183d33",
+                  cursor: slot && !solved ? "pointer" : "default",
+                  boxShadow: "0 4px 10px rgba(37, 24, 61, 0.08)",
+                }}
+              >
+                {slot ? slot.char : ""}
+              </button>
+            ))}
+          </motion.div>
+
+          {/* Letter Keyboard / Tray */}
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              flexWrap: "wrap",
+              gap: "10px",
+            }}
+          >
+            {shuffledTiles.map((tile) => {
+              const isUsed = usedUids.has(tile.uid);
+              return (
+                <button
+                  key={tile.uid}
+                  type="button"
+                  disabled={isUsed || solved}
+                  onClick={() => handleTilePick(tile)}
+                  className="bvh-btn-surface"
+                  style={{
+                    width: "clamp(54px, 7.5vw, 72px)",
+                    height: "clamp(54px, 7.5vw, 72px)",
+                    borderRadius: "16px",
+                    fontSize: "clamp(1.4rem, 2.5vw, 2rem)",
+                    fontWeight: 900,
+                    opacity: isUsed ? 0.3 : 1,
+                    cursor: isUsed ? "default" : "pointer",
+                  }}
+                >
+                  {tile.char}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Mascot Bottom Bar */}
+      <div
+        style={{
+          background: "#ffffff",
+          borderRadius: "16px",
+          padding: "6px 12px",
+          display: "flex",
+          alignItems: "center",
+          gap: "10px",
+          flexShrink: 0,
+        }}
+      >
+        <img src={`${BASE_PATH}/figma/tho-may-avatar.svg`} alt="Thỏ Mây" width={38} height={38} />
+        <div style={{ fontSize: "12px", fontWeight: 700, color: "#486357" }}>
+          Chạm vào các chữ cái bên dưới để ghép thành từ đúng với bức tranh nha!
+        </div>
+      </div>
+    </div>
+  );
+}
