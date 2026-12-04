@@ -313,9 +313,10 @@ export default function TracingCanvasGame({ onBack, onAwardStars }: TracingCanva
           style={{
             width: "215px",
             flexShrink: 0,
-            background: "#ffffff",
-            border: "1px solid #cdddce",
-            borderRadius: "20px",
+            background: "linear-gradient(180deg, #ffffff 0%, #f9f6ff 100%)",
+            border: "2px solid #dfd3f6",
+            borderRadius: "22px",
+            boxShadow: "0 5px 0 #d6c6f2, 0 10px 20px rgba(83, 49, 120, 0.1)",
             padding: "12px",
             display: "flex",
             flexDirection: "column",
@@ -428,14 +429,15 @@ export default function TracingCanvasGame({ onBack, onAwardStars }: TracingCanva
           </div>
         </div>
 
-        {/* Right Interactive Canvas */}
+        {/* Right Interactive Canvas (Storybook Easel Frame) */}
         <div
           style={{
             flex: 1,
             minWidth: 0,
-            background: "#ffffff",
-            border: "2px dashed #cdddce",
-            borderRadius: "22px",
+            background: "radial-gradient(circle at 50% 45%, #ffffff 0%, #fffdf5 100%)",
+            border: "4px solid #ebc06d",
+            borderRadius: "24px",
+            boxShadow: "inset 0 3px 12px rgba(235, 192, 109, 0.16), 0 6px 0 #d5a349, 0 12px 24px rgba(83, 49, 120, 0.1)",
             position: "relative",
             overflow: "hidden",
             display: "flex",

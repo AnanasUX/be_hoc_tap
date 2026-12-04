@@ -270,24 +270,46 @@ export default function WordGuessGame({ onBack, onAwardStars }: WordGuessGamePro
           style={{
             flex: 1,
             minHeight: 0,
-            background: "#eae2fa",
-            borderRadius: "22px",
+            borderRadius: "24px",
             padding: "14px",
             display: "flex",
             flexDirection: "column",
             justifyContent: "space-between",
             gap: "10px",
+            position: "relative",
+            overflow: "hidden",
+            border: "3px solid #d7c7f7",
+            boxShadow: "inset 0 2px 0 rgba(255,255,255,0.6)",
           }}
         >
+          <img
+            src={`${BASE_PATH}/figma/san-choi-tim-chu.png`}
+            alt=""
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              inset: 0,
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              pointerEvents: "none",
+            }}
+          />
+
           {/* Clue + Picture */}
           <div
             style={{
-              background: "#ffffff",
-              borderRadius: "18px",
+              position: "relative",
+              zIndex: 2,
+              background: "rgba(255, 255, 255, 0.94)",
+              backdropFilter: "blur(6px)",
+              borderRadius: "20px",
+              border: "2px solid #ebe2f8",
               padding: "10px 16px",
               display: "flex",
               alignItems: "center",
               gap: "14px",
+              boxShadow: "0 6px 16px rgba(37, 24, 61, 0.12)",
             }}
           >
             <div
@@ -326,9 +348,11 @@ export default function WordGuessGame({ onBack, onAwardStars }: WordGuessGamePro
             animate={wrongShake ? { x: [0, -8, 8, -6, 6, 0] } : {}}
             transition={{ duration: 0.35 }}
             style={{
+              position: "relative",
+              zIndex: 2,
               display: "flex",
               justifyContent: "center",
-              gap: "12px",
+              gap: "14px",
             }}
           >
             {slots.map((slot, i) => (
@@ -337,20 +361,26 @@ export default function WordGuessGame({ onBack, onAwardStars }: WordGuessGamePro
                 type="button"
                 onClick={() => handleSlotClear(i)}
                 style={{
-                  width: "clamp(64px, 9vw, 86px)",
-                  height: "clamp(64px, 9vw, 86px)",
-                  borderRadius: "18px",
-                  background: solved ? "#dff0d7" : slot ? "#ffda69" : "#ffffff",
+                  width: "clamp(66px, 9vw, 88px)",
+                  height: "clamp(66px, 9vw, 88px)",
+                  borderRadius: "20px",
+                  background: solved
+                    ? "linear-gradient(180deg, #dcfce7 0%, #bbf7d0 100%)"
+                    : slot
+                      ? "linear-gradient(180deg, #fff8dc 0%, #ffda69 100%)"
+                      : "rgba(255, 255, 255, 0.92)",
                   border: solved
                     ? "3px solid #175e4c"
                     : slot
-                      ? "2px solid #6336bf"
+                      ? "3px solid #d99b00"
                       : "3px dashed #6336bf",
                   fontSize: "clamp(1.8rem, 3.5vw, 2.6rem)",
                   fontWeight: 900,
                   color: "#183d33",
                   cursor: slot && !solved ? "pointer" : "default",
-                  boxShadow: "0 4px 10px rgba(37, 24, 61, 0.08)",
+                  boxShadow: slot
+                    ? "0 5px 0 #c98a00, 0 10px 18px rgba(37, 24, 61, 0.16)"
+                    : "0 6px 14px rgba(37, 24, 61, 0.12)",
                 }}
               >
                 {slot ? slot.char : ""}
@@ -361,10 +391,12 @@ export default function WordGuessGame({ onBack, onAwardStars }: WordGuessGamePro
           {/* Letter Keyboard / Tray */}
           <div
             style={{
+              position: "relative",
+              zIndex: 2,
               display: "flex",
               justifyContent: "center",
               flexWrap: "wrap",
-              gap: "10px",
+              gap: "12px",
             }}
           >
             {shuffledTiles.map((tile) => {
@@ -375,15 +407,21 @@ export default function WordGuessGame({ onBack, onAwardStars }: WordGuessGamePro
                   type="button"
                   disabled={isUsed || solved}
                   onClick={() => handleTilePick(tile)}
-                  className="bvh-btn-surface"
                   style={{
-                    width: "clamp(54px, 7.5vw, 72px)",
-                    height: "clamp(54px, 7.5vw, 72px)",
-                    borderRadius: "16px",
-                    fontSize: "clamp(1.4rem, 2.5vw, 2rem)",
+                    width: "clamp(58px, 7.8vw, 76px)",
+                    height: "clamp(58px, 7.8vw, 76px)",
+                    borderRadius: "18px",
+                    background: "linear-gradient(180deg, #ffffff 0%, #fff4d6 100%)",
+                    border: "2px solid #f0c965",
+                    color: "#25183d",
+                    fontSize: "clamp(1.45rem, 2.5vw, 2.05rem)",
                     fontWeight: 900,
                     opacity: isUsed ? 0.3 : 1,
                     cursor: isUsed ? "default" : "pointer",
+                    boxShadow: isUsed
+                      ? "none"
+                      : "inset 0 2px 0 #ffffff, 0 5px 0 #dfb13c, 0 8px 14px rgba(37, 24, 61, 0.15)",
+                    transition: "transform 0.12s ease",
                   }}
                 >
                   {tile.char}

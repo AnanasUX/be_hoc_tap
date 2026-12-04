@@ -44,7 +44,10 @@
   width: 100%;
   max-width: 100%;
   min-height: 100dvh;
-  background: linear-gradient(180deg, #f3edff 0%, #fcfbfe 45%, #fff9ea 100%);
+  background:
+    radial-gradient(circle at 18% 15%, rgba(255, 218, 105, 0.28) 0%, transparent 40%),
+    radial-gradient(circle at 85% 20%, rgba(167, 224, 255, 0.35) 0%, transparent 45%),
+    linear-gradient(180deg, #e7f5ff 0%, #f5eeff 52%, #e8f7e4 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -64,10 +67,10 @@
   height: calc(100dvh - max(0.7rem, env(safe-area-inset-top) + env(safe-area-inset-bottom)));
   min-width: 0;
   min-height: 0;
-  background: var(--bvh-bg-home);
-  border: 2px solid var(--bvh-purple-border);
+  background: linear-gradient(180deg, #fcfbfe 0%, #fffaf0 100%);
+  border: 3px solid #e4d8fa;
   border-radius: var(--ds-radius-lg);
-  box-shadow: var(--ds-shadow-shell);
+  box-shadow: 0 22px 48px rgba(45, 24, 82, 0.16), inset 0 2px 0 rgba(255, 255, 255, 0.9);
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   overflow: hidden;
@@ -119,33 +122,34 @@
   z-index: 10;
 }
 
-/* Figma Tactile Buttons */
+/* 3D Juicy Game Buttons */
 .bvh-btn-primary {
-  background: linear-gradient(90deg, var(--bvh-purple-from), var(--bvh-purple-to));
-  border: 1px solid var(--bvh-purple);
+  background: linear-gradient(180deg, #8b5cf6 0%, #6336bf 100%);
+  border: 2px solid #5228a8;
   color: #ffffff;
   border-radius: 16px;
   font-weight: 800;
-  box-shadow: var(--ds-shadow-btn);
-  transition: transform 0.14s ease, filter 0.14s ease;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), 0 4px 0 #451f91, 0 6px 12px rgba(99, 54, 191, 0.24);
+  transition: transform 0.12s ease, filter 0.12s ease, box-shadow 0.12s ease;
   cursor: pointer;
 }
 .bvh-btn-primary:hover {
   transform: translateY(-1px);
-  filter: brightness(1.05);
+  filter: brightness(1.06);
 }
 .bvh-btn-primary:active {
-  transform: translateY(2px);
+  transform: translateY(3px);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25), 0 1px 0 #451f91;
 }
 
 .bvh-btn-teal {
-  background: var(--bvh-primary);
-  border: 1px solid var(--bvh-primary);
+  background: linear-gradient(180deg, #21856c 0%, #175e4c 100%);
+  border: 2px solid #11493b;
   color: #ffffff;
-  border-radius: 14px;
+  border-radius: 16px;
   font-weight: 800;
-  box-shadow: var(--ds-shadow-btn);
-  transition: transform 0.14s ease, filter 0.14s ease;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3), 0 4px 0 #0d3c30, 0 6px 12px rgba(23, 94, 76, 0.22);
+  transition: transform 0.12s ease, filter 0.12s ease, box-shadow 0.12s ease;
   cursor: pointer;
 }
 .bvh-btn-teal:hover {
@@ -153,32 +157,35 @@
   filter: brightness(1.06);
 }
 .bvh-btn-teal:active {
-  transform: translateY(2px);
+  transform: translateY(3px);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.2), 0 1px 0 #0d3c30;
 }
 
 .bvh-btn-surface {
-  background: var(--bvh-surface);
-  border: 1px solid var(--bvh-purple-border);
+  background: linear-gradient(180deg, #ffffff 0%, #faf8ff 100%);
+  border: 2px solid #e2d8f3;
   color: var(--bvh-text-purple);
   border-radius: 16px;
   font-weight: 800;
-  box-shadow: var(--ds-shadow-card);
-  transition: transform 0.14s ease, background-color 0.14s ease;
+  box-shadow: inset 0 2px 0 #ffffff, 0 3px 0 #d8cceb, 0 5px 10px rgba(83, 49, 120, 0.1);
+  transition: transform 0.12s ease, background-color 0.12s ease, box-shadow 0.12s ease;
   cursor: pointer;
 }
 .bvh-btn-surface:hover {
   transform: translateY(-1px);
-  background: #faf7ff;
+  background: #ffffff;
 }
 .bvh-btn-surface:active {
   transform: translateY(2px);
+  box-shadow: 0 1px 0 #d8cceb;
 }
 
 /* Hero Mission Banner (A01) */
 .bvh-hero-card {
-  background: var(--bvh-purple-soft);
-  border: 1px solid var(--bvh-purple-border);
+  background: linear-gradient(125deg, #efe7ff 0%, #fff5d6 55%, #dff3fd 100%);
+  border: 2px solid #e2d4fa;
   border-radius: clamp(18px, 2vw, 26px);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.85), 0 5px 0 #dfd2f6, 0 10px 22px rgba(83, 49, 120, 0.11);
   overflow: hidden;
   min-width: 0;
   position: relative;
@@ -188,10 +195,10 @@
 .ds-zone-card {
   width: 100%;
   height: 100%;
-  background: var(--bvh-surface);
-  border: 1px solid #eee8f6;
+  background: linear-gradient(180deg, #ffffff 0%, #faf7ff 100%);
+  border: 2px solid #e8dff7;
   border-radius: 20px;
-  box-shadow: var(--ds-shadow-card);
+  box-shadow: inset 0 2px 0 #ffffff, 0 5px 0 #ded2f2, 0 8px 16px rgba(83, 49, 120, 0.1);
   padding: clamp(0.45rem, 0.85vw, 0.75rem);
   display: flex;
   flex-direction: column;
@@ -199,26 +206,27 @@
   justify-content: center;
   text-align: left;
   min-width: 0;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
   cursor: pointer;
 }
 .ds-zone-card:hover {
-  transform: translateY(-2px);
-  border-color: #d4c2f4;
-  box-shadow: 0 6px 14px rgba(83, 49, 120, 0.14);
+  transform: translateY(-3px);
+  border-color: #cbb5f3;
+  box-shadow: inset 0 2px 0 #ffffff, 0 7px 0 #cbb5f3, 0 12px 20px rgba(83, 49, 120, 0.15);
 }
 .ds-zone-card:active {
-  transform: translateY(2px);
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #cbb5f3;
 }
 
 /* Lesson Cards (A03) */
 .ds-lesson-card {
   width: 100%;
   min-height: clamp(86px, 16dvh, 128px);
-  background: var(--bvh-surface);
-  border: 1px solid var(--bvh-line);
+  background: linear-gradient(180deg, #ffffff 0%, #f9fdf7 100%);
+  border: 2px solid var(--bvh-line);
   border-radius: 18px;
-  box-shadow: var(--ds-shadow-btn);
+  box-shadow: inset 0 2px 0 #ffffff, 0 4px 0 #c3d9c5, 0 6px 12px rgba(23, 94, 76, 0.08);
   padding: 0.6rem 0.75rem;
   display: flex;
   flex-direction: column;
@@ -240,10 +248,10 @@
 .ds-option-card {
   width: 100%;
   min-height: clamp(86px, 22dvh, 170px);
-  background: var(--bvh-bg-warm);
-  border: 1.5px solid var(--bvh-line);
-  border-radius: 16px;
-  box-shadow: var(--ds-shadow-btn);
+  background: linear-gradient(180deg, #ffffff 0%, #fff9ea 100%);
+  border: 2px solid #dbe8dc;
+  border-radius: 18px;
+  box-shadow: inset 0 2px 0 #ffffff, 0 5px 0 #c6d8c8, 0 8px 14px rgba(23, 71, 54, 0.1);
   padding: 0.65rem;
   display: flex;
   flex-direction: column;
@@ -271,19 +279,19 @@
     display: none !important;
   }
   .bvh-hero-card .bvh-hero-body {
-    padding: 0.55rem 0.85rem !important;
-    gap: 0.25rem !important;
+    padding: 0.4rem 0.75rem !important;
+    gap: 0.15rem !important;
   }
   .bvh-hero-img {
-    max-height: 78px !important;
+    max-height: 68px !important;
   }
   .ds-zone-card {
     flex-direction: column;
     justify-content: center;
     text-align: center;
-    gap: 0.25rem;
-    padding: 0.35rem 0.35rem;
-    min-height: 68px;
+    gap: 0.2rem;
+    padding: 0.25rem 0.3rem;
+    min-height: 58px;
   }
   .ds-option-card {
     min-height: 74px;
