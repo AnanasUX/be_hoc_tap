@@ -197,6 +197,7 @@ const BRUSH_SIZES = [
 export default function TracingCanvasGame({ onBack, onAwardStars }: TracingCanvasGameProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const hueRef = useRef(0);
+  const activePointerIdRef = useRef<number | null>(null);
   const [mode, setMode] = useState<TraceMode>("letter");
   const [idx, setIdx] = useState(0);
   const [penColor, setPenColor] = useState<string>(PEN_COLORS[0].hex);
@@ -249,6 +250,13 @@ export default function TracingCanvasGame({ onBack, onAwardStars }: TracingCanva
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    // Tablet single-pointer lock & palm rejection:
+    // 1) Ignore extra fingers/palm if a primary stroke is already active
+    if (activePointerIdRef.current !== null) return;
+    // 2) Reject wide palm/wrist contacts (>48px) on touchscreens
+    if (e.pointerType === "touch" && (e.width > 48 || e.height > 48)) return;
+
+    activePointerIdRef.current = e.pointerId;
     e.currentTarget.setPointerCapture(e.pointerId);
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -266,7 +274,7 @@ export default function TracingCanvasGame({ onBack, onAwardStars }: TracingCanva
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (!isDrawing) return;
+    if (!isDrawing || e.pointerId !== activePointerIdRef.current) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -293,7 +301,9 @@ export default function TracingCanvasGame({ onBack, onAwardStars }: TracingCanva
     });
   };
 
-  const handlePointerUp = () => {
+  const handlePointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (e.pointerId !== activePointerIdRef.current) return;
+    activePointerIdRef.current = null;
     setIsDrawing(false);
   };
 
@@ -319,6 +329,9 @@ export default function TracingCanvasGame({ onBack, onAwardStars }: TracingCanva
         padding: "10px 16px",
         background: "#fff9ea",
         overflow: "hidden",
+        userSelect: "none",
+        WebkitUserSelect: "none",
+        WebkitTouchCallout: "none",
       }}
     >
       {/* Top Bar */}
