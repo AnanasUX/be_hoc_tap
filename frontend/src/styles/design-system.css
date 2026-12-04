@@ -270,8 +270,85 @@
   transform: translateY(2px);
 }
 
+/* ============================================================================
+ * RESPONSIVE BREAKPOINTS & ORIENTATION RULES
+ * 1) Mobile dọc: 320px - 480px (max-width: 767px)
+ * 2) Mobile ngang / Tablet nhỏ: 481px - 767px (landscape max-height: 500px)
+ * 3) Tablet dọc: 768px - 1024px (orientation: portrait)
+ * 4) Tablet ngang / Laptop nhỏ: 1024px - 1280px
+ * 5) Desktop lớn: >= 1280px
+ * ============================================================================ */
+
+/* Shared responsive split container for games (Tracing, Clock, Math Island) */
+.bvh-game-split {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  overflow: hidden;
+}
+
+.bvh-game-sidebar {
+  width: 215px;
+  flex-shrink: 0;
+}
+
+.bvh-tone-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(90px, 150px));
+  gap: 12px;
+  width: 100%;
+  justify-content: center;
+}
+
+/* Mobile Portrait (320px - 480px / max-width: 767px portrait) */
+@media (max-width: 767px) and (orientation: portrait) {
+  .ds-viewport-root {
+    align-items: stretch;
+    padding: 0.25rem;
+  }
+  .ds-stage-shell {
+    height: auto;
+    min-height: calc(100dvh - 0.5rem);
+    border-radius: 18px;
+    border-width: 2px;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  .ds-main-area {
+    overflow-y: visible;
+  }
+  .bvh-game-split {
+    flex-direction: column;
+    overflow: visible;
+  }
+  .bvh-game-sidebar {
+    width: 100% !important;
+    height: auto !important;
+  }
+  .bvh-tone-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+}
+
+/* Tablet Portrait (768px - 1024px) */
+@media (min-width: 768px) and (max-width: 1024px) and (orientation: portrait) {
+  .ds-stage-shell {
+    height: calc(100dvh - 1rem);
+  }
+  .bvh-game-split {
+    flex-direction: column;
+  }
+  .bvh-game-sidebar {
+    width: 100% !important;
+    height: auto !important;
+  }
+}
+
 /* Compact Mobile Landscape (360px - 460px height) */
-@media (max-height: 460px) {
+@media (orientation: landscape) and (max-height: 500px) {
   .ds-header {
     padding: 0.25rem 0.65rem;
   }

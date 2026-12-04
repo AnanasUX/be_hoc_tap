@@ -389,12 +389,11 @@ export default function TracingCanvasGame({ onBack, onAwardStars }: TracingCanva
       </div>
 
       {/* Main Arena */}
-      <div style={{ flex: 1, minHeight: 0, display: "flex", gap: "10px" }}>
+      <div className="bvh-game-split">
         {/* Left Controls */}
         <div
+          className="bvh-game-sidebar"
           style={{
-            width: "215px",
-            flexShrink: 0,
             background: "linear-gradient(180deg, #ffffff 0%, #f9f6ff 100%)",
             border: "2px solid #dfd3f6",
             borderRadius: "22px",

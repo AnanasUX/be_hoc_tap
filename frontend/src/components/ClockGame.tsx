@@ -106,14 +106,11 @@ export default function ClockGame({ onBack, onAwardStars }: ClockGameProps) {
 
       {/* Main Arena */}
       <div
+        className="bvh-game-split"
         style={{
-          flex: 1,
-          minHeight: 0,
           background: "#f3edff",
           borderRadius: "22px",
           padding: "14px",
-          display: "flex",
-          gap: "14px",
           alignItems: "center",
         }}
       >

@@ -251,15 +251,7 @@ export default function DragDropToneGame({ onBack, onAwardStars }: DragDropToneG
         </div>
 
         {/* Draggable Tone Pills */}
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(4, minmax(90px, 150px))",
-            gap: "12px",
-            width: "100%",
-            justifyContent: "center",
-          }}
-        >
+        <div className="bvh-tone-grid">
           {TONE_PILLS.map((pill) => (
             <motion.div
               key={`${roundIdx}-${pill.id}`}

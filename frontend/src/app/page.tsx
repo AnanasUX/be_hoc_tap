@@ -440,7 +440,9 @@ export default function HomePage() {
               )}
             </button>
 
-            <FullscreenToggle />
+            <div className="d-none d-sm-block">
+              <FullscreenToggle />
+            </div>
 
             {/* Home button when inside sub-pages */}
             {(selectedTopic || viewMode === "world_map") && (
@@ -463,8 +465,8 @@ export default function HomePage() {
               type="button"
               onClick={() => setParentOpen(true)}
               aria-label="Khu vực phụ huynh"
-              className="bvh-btn-surface px-3 py-1.5 text-xs sm:text-sm"
-              style={{ height: "40px" }}
+              className="bvh-btn-surface px-2 px-sm-3 py-1.5 text-xs sm:text-sm whitespace-nowrap"
+              style={{ height: "38px" }}
             >
               Phụ huynh
             </button>

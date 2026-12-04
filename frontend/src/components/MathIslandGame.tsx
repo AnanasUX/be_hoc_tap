@@ -329,23 +329,18 @@ export default function MathIslandGame({ onBack, onAwardStars }: MathIslandGameP
       {/* M02 · Đếm vỏ sò (Vòng 1 / 3) */}
       {stage === "m02_count" && (
         <div
+          className="bvh-game-split"
           style={{
-            flex: 1,
-            minHeight: 0,
             background: "#f3edff",
             border: "1px solid #ebe2f8",
             borderRadius: "22px",
             padding: "12px",
-            display: "flex",
-            gap: "12px",
-            overflow: "hidden",
           }}
         >
           {/* Left instruction */}
           <div
+            className="bvh-game-sidebar"
             style={{
-              width: "210px",
-              flexShrink: 0,
               background: "#ffffff",
               border: "1px solid #ebe2f8",
               borderRadius: "18px",
