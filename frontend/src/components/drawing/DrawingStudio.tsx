@@ -36,9 +36,16 @@ interface DrawingStudioProps {
 const STORAGE_KEY = "bvh_drawing_studio_v1";
 
 const PRESET_COLORS = [
-  "#183d33", "#e74c3c", "#f39c12", "#f1c40f",
-  "#27ae60", "#2980b9", "#6336bf", "#e84393",
-  "#8e44ad", "#16a085", "#d35400", "#ffffff",
+  // Đỏ & Hồng
+  "#991b1b", "#e74c3c", "#ff6b6b", "#ffb3ba", "#e84393", "#fd79a8",
+  // Cam & Vàng
+  "#d35400", "#f39c12", "#ffa94d", "#f1c40f", "#ffda69", "#fff3bf",
+  // Xanh lá & Ngọc
+  "#14532d", "#175e4c", "#27ae60", "#51cf66", "#a9e34b", "#16a085",
+  // Xanh dương & Tím
+  "#1e3a8a", "#2980b9", "#38bdf8", "#bae6fd", "#6336bf", "#a855f7",
+  // Nâu, Xám, Đen & Trắng
+  "#5c3d2e", "#8d6e63", "#d4a373", "#64748b", "#183d33", "#ffffff",
 ];
 
 const STICKERS = ["🌟", "🐰", "🍎", "🌸", "🦋", "🚗", "🌈", "🎈", "🐱", "🐶", "👑", "🚀", "❤️", "⚽", "🍓", "🎵"];
@@ -150,9 +157,9 @@ export default function DrawingStudio({ onBack }: DrawingStudioProps) {
       } else {
         setShowLeftPanel(true);
         setShowRightPanel(true);
-        const availW = window.innerWidth - 500;
-        const availH = window.innerHeight - 130;
-        const fit = Math.min(availW / canvasW, availH / canvasH, 1);
+        const availW = window.innerWidth - Math.min(640, window.innerWidth * 0.38) - 48;
+        const availH = window.innerHeight - 120;
+        const fit = Math.min(availW / canvasW, availH / canvasH, 1.35);
         setZoom(Math.max(0.35, Number(fit.toFixed(2))));
       }
     };
@@ -778,11 +785,11 @@ export default function DrawingStudio({ onBack }: DrawingStudioProps) {
   const TOP_TOOLS: { id: ToolId; icon: string; label: string }[] = [
     { id: "select", icon: "👆", label: "Chọn" },
     { id: "draw", icon: "✏️", label: "Vẽ" },
-    { id: "fill", icon: "🪣", label: "Tô màu" },
-    { id: "eraser", icon: "🧽", label: "Tẩy" },
+    { id: "fill", icon: "💧", label: "Tô màu" },
+    { id: "eraser", icon: "🧼", label: "Tẩy" },
     { id: "shape", icon: "⭐", label: "Hình dạng" },
     { id: "text", icon: "🔤", label: "Chữ" },
-    { id: "sticker", icon: "🎨", label: "Sticker" },
+    { id: "sticker", icon: "🎭", label: "Sticker" },
     { id: "eyedropper", icon: "💉", label: "Lấy màu" },
   ];
 
@@ -899,11 +906,11 @@ export default function DrawingStudio({ onBack }: DrawingStudioProps) {
             +
           </button>
 
-          {/* Mobile Panel Toggles */}
+          {/* Mobile Panel Toggles (hidden on desktop >= 1024px) */}
           <button
             type="button"
             onClick={() => setShowLeftPanel((v) => !v)}
-            className="bvh-btn-surface px-2 py-1 text-xs"
+            className="bvh-btn-surface px-2 py-1 text-xs d-lg-none"
             style={{ height: "34px" }}
           >
             🎨 Bút/Màu
@@ -911,7 +918,7 @@ export default function DrawingStudio({ onBack }: DrawingStudioProps) {
           <button
             type="button"
             onClick={() => setShowRightPanel((v) => !v)}
-            className="bvh-btn-surface px-2 py-1 text-xs"
+            className="bvh-btn-surface px-2 py-1 text-xs d-lg-none"
             style={{ height: "34px" }}
           >
             📑 Lớp/Lưu
@@ -925,15 +932,16 @@ export default function DrawingStudio({ onBack }: DrawingStudioProps) {
         {showLeftPanel && (
           <aside
             style={{
-              width: "240px",
+              width: "clamp(245px, 18vw, 315px)",
               flexShrink: 0,
               background: "#ffffff",
               borderRight: "2px solid #e2d4fa",
-              padding: "10px",
+              padding: "12px",
               overflowY: "auto",
               display: "flex",
               flexDirection: "column",
-              gap: "10px",
+              gap: "12px",
+              fontSize: "0.82rem",
               zIndex: 15,
             }}
           >
@@ -961,10 +969,10 @@ export default function DrawingStudio({ onBack }: DrawingStudioProps) {
 
             {/* Bảng màu */}
             <div>
-              <div style={{ fontSize: "11px", fontWeight: 800, color: "#6336bf", marginBottom: "4px" }}>
-                BẢNG MÀU &amp; LẤY MÀU
+              <div style={{ fontSize: "0.72rem", fontWeight: 800, color: "#6336bf", marginBottom: "6px" }}>
+                DẢI MÀU PHONG PHÚ ({PRESET_COLORS.length} MÀU)
               </div>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "5px" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gap: "5px" }}>
                 {PRESET_COLORS.map((c) => (
                   <button
                     key={c}
@@ -972,21 +980,51 @@ export default function DrawingStudio({ onBack }: DrawingStudioProps) {
                     aria-label={`Màu ${c}`}
                     onClick={() => pickColor(c)}
                     style={{
-                      width: "26px",
-                      height: "26px",
+                      width: "100%",
+                      aspectRatio: "1 / 1",
+                      maxWidth: "32px",
                       borderRadius: "999px",
                       background: c,
-                      border: strokeColor === c ? "3px solid #6336bf" : "1px solid #cbd5e1",
+                      border: strokeColor === c ? "3px solid #6336bf" : "1.5px solid #cbd5e1",
+                      boxShadow: strokeColor === c ? "0 0 0 2px #ffda69" : "none",
                       cursor: "pointer",
                     }}
                   />
                 ))}
+              </div>
+              {/* Dải màu cầu vồng liên tục + Custom Color Picker */}
+              <div style={{ display: "flex", alignItems: "center", gap: "6px", marginTop: "8px" }}>
+                <div
+                  onClick={(e) => {
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+                    const hue = Math.round(ratio * 360);
+                    // Convert HSL(hue, 90%, 50%) to hex
+                    const s = 0.9, l = 0.5;
+                    const a = s * Math.min(l, 1 - l);
+                    const f = (n: number) => {
+                      const k = (n + hue / 30) % 12;
+                      const color = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+                      return Math.round(255 * color).toString(16).padStart(2, "0");
+                    };
+                    pickColor(`#${f(0)}${f(8)}${f(4)}`);
+                  }}
+                  title="Chạm vào dải cầu vồng để chọn màu bất kỳ"
+                  style={{
+                    flex: 1,
+                    height: "22px",
+                    borderRadius: "999px",
+                    background: "linear-gradient(90deg, #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%)",
+                    border: "1.5px solid #cbd5e1",
+                    cursor: "crosshair",
+                  }}
+                />
                 <input
                   type="color"
                   value={strokeColor}
                   onChange={(e) => pickColor(e.target.value)}
                   title="Chọn màu tùy chỉnh"
-                  style={{ width: "28px", height: "26px", border: "none", padding: 0, cursor: "pointer" }}
+                  style={{ width: "30px", height: "26px", border: "none", padding: 0, cursor: "pointer" }}
                 />
               </div>
 
@@ -1471,15 +1509,16 @@ export default function DrawingStudio({ onBack }: DrawingStudioProps) {
         {showRightPanel && (
           <aside
             style={{
-              width: "245px",
+              width: "clamp(250px, 18vw, 320px)",
               flexShrink: 0,
               background: "#ffffff",
               borderLeft: "2px solid #e2d4fa",
-              padding: "10px",
+              padding: "12px",
               overflowY: "auto",
               display: "flex",
               flexDirection: "column",
-              gap: "10px",
+              gap: "12px",
+              fontSize: "0.82rem",
               zIndex: 15,
             }}
           >
