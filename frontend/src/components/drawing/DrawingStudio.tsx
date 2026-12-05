@@ -332,12 +332,6 @@ export default function DrawingStudio({ onBack }: DrawingStudioProps) {
           : brushKind === "marker"
             ? brushSize * 1.5
             : brushSize;
-      if (effectShadow) {
-        ctx.shadowColor = "rgba(0,0,0,0.28)";
-        ctx.shadowBlur = 8;
-        ctx.shadowOffsetX = 3;
-        ctx.shadowOffsetY = 3;
-      }
     }
     ctx.lineCap = brushKind === "marker" ? "square" : "round";
     ctx.lineJoin = "round";
@@ -932,12 +926,14 @@ export default function DrawingStudio({ onBack }: DrawingStudioProps) {
         {showLeftPanel && (
           <aside
             style={{
-              width: "clamp(245px, 18vw, 315px)",
+              width: "clamp(260px, 19vw, 330px)",
+              boxSizing: "border-box",
               flexShrink: 0,
               background: "#ffffff",
               borderRight: "2px solid #e2d4fa",
               padding: "12px",
               overflowY: "auto",
+              overflowX: "hidden",
               display: "flex",
               flexDirection: "column",
               gap: "12px",
@@ -1099,10 +1095,10 @@ export default function DrawingStudio({ onBack }: DrawingStudioProps) {
 
             {/* Loại bút & Kiểu nét */}
             <div>
-              <div style={{ fontSize: "11px", fontWeight: 800, color: "#6336bf", marginBottom: "4px" }}>
+              <div style={{ fontSize: "0.72rem", fontWeight: 800, color: "#6336bf", marginBottom: "5px" }}>
                 LOẠI BÚT &amp; KIỂU NÉT
               </div>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "4px", marginBottom: "4px" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "5px", marginBottom: "5px" }}>
                 {(
                   [
                     ["pencil", "Chì"],
@@ -1115,13 +1111,13 @@ export default function DrawingStudio({ onBack }: DrawingStudioProps) {
                     type="button"
                     onClick={() => setBrushKind(id)}
                     className="bvh-btn-surface"
-                    style={{ fontSize: "11px", padding: "4px", background: brushKind === id ? "#dff0d7" : "#fff" }}
+                    style={{ fontSize: "0.78rem", padding: "5px 4px", background: brushKind === id ? "#dff0d7" : "#fff" }}
                   >
                     {lbl}
                   </button>
                 ))}
               </div>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "4px" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "5px" }}>
                 {(
                   [
                     ["solid", "Nét liền"],
@@ -1135,7 +1131,7 @@ export default function DrawingStudio({ onBack }: DrawingStudioProps) {
                     type="button"
                     onClick={() => setLineStyle(id)}
                     className="bvh-btn-surface"
-                    style={{ fontSize: "11px", padding: "4px", background: lineStyle === id ? "#dff2fc" : "#fff" }}
+                    style={{ fontSize: "0.76rem", padding: "5px 4px", background: lineStyle === id ? "#dff2fc" : "#fff" }}
                   >
                     {lbl}
                   </button>
@@ -1232,27 +1228,27 @@ export default function DrawingStudio({ onBack }: DrawingStudioProps) {
 
             {/* Hiệu ứng & Xử lý ảnh */}
             <div>
-              <div style={{ fontSize: "11px", fontWeight: 800, color: "#6336bf", marginBottom: "4px" }}>
+              <div style={{ fontSize: "0.72rem", fontWeight: 800, color: "#6336bf", marginBottom: "5px" }}>
                 HIỆU ỨNG &amp; XỬ LÝ ẢNH
               </div>
-              <div style={{ display: "flex", gap: "4px", flexWrap: "wrap", marginBottom: "6px" }}>
-                <button type="button" onClick={() => setEffectShadow((v) => !v)} className="bvh-btn-surface" style={{ fontSize: "10px", padding: "3px 6px", background: effectShadow ? "#ffda69" : "#fff" }}>
+              <div style={{ display: "flex", gap: "5px", flexWrap: "wrap", marginBottom: "6px" }}>
+                <button type="button" onClick={() => setEffectShadow((v) => !v)} className="bvh-btn-surface" style={{ fontSize: "0.72rem", padding: "4px 8px", background: effectShadow ? "#ffda69" : "#fff" }}>
                   Bóng đổ
                 </button>
-                <button type="button" onClick={() => setEffectOutline((v) => !v)} className="bvh-btn-surface" style={{ fontSize: "10px", padding: "3px 6px", background: effectOutline ? "#ffda69" : "#fff" }}>
+                <button type="button" onClick={() => setEffectOutline((v) => !v)} className="bvh-btn-surface" style={{ fontSize: "0.72rem", padding: "4px 8px", background: effectOutline ? "#ffda69" : "#fff" }}>
                   Viền ngoài
                 </button>
-                <button type="button" onClick={() => setEffectGradient((v) => !v)} className="bvh-btn-surface" style={{ fontSize: "10px", padding: "3px 6px", background: effectGradient ? "#ffda69" : "#fff" }}>
+                <button type="button" onClick={() => setEffectGradient((v) => !v)} className="bvh-btn-surface" style={{ fontSize: "0.72rem", padding: "4px 8px", background: effectGradient ? "#ffda69" : "#fff" }}>
                   Gradient
                 </button>
               </div>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "4px" }}>
-                <button type="button" onClick={() => applyLayerFilter("rmbg")} className="bvh-btn-surface" style={{ fontSize: "10px", padding: "4px" }}>Xóa nền trắng</button>
-                <button type="button" onClick={() => applyLayerFilter("blur")} className="bvh-btn-surface" style={{ fontSize: "10px", padding: "4px" }}>Làm mờ</button>
-                <button type="button" onClick={() => applyLayerFilter("sharpen")} className="bvh-btn-surface" style={{ fontSize: "10px", padding: "4px" }}>Làm nét</button>
-                <button type="button" onClick={() => applyLayerFilter("rot90")} className="bvh-btn-surface" style={{ fontSize: "10px", padding: "4px" }}>Xoay 90°</button>
-                <button type="button" onClick={() => applyLayerFilter("flipH")} className="bvh-btn-surface" style={{ fontSize: "10px", padding: "4px" }}>Lật ngang</button>
-                <button type="button" onClick={() => applyLayerFilter("flipV")} className="bvh-btn-surface" style={{ fontSize: "10px", padding: "4px" }}>Lật dọc</button>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "5px" }}>
+                <button type="button" onClick={() => applyLayerFilter("rmbg")} className="bvh-btn-surface" style={{ fontSize: "0.72rem", padding: "5px 4px" }}>Xóa nền</button>
+                <button type="button" onClick={() => applyLayerFilter("blur")} className="bvh-btn-surface" style={{ fontSize: "0.72rem", padding: "5px 4px" }}>Làm mờ</button>
+                <button type="button" onClick={() => applyLayerFilter("sharpen")} className="bvh-btn-surface" style={{ fontSize: "0.72rem", padding: "5px 4px" }}>Làm nét</button>
+                <button type="button" onClick={() => applyLayerFilter("rot90")} className="bvh-btn-surface" style={{ fontSize: "0.72rem", padding: "5px 4px" }}>Xoay 90°</button>
+                <button type="button" onClick={() => applyLayerFilter("flipH")} className="bvh-btn-surface" style={{ fontSize: "0.72rem", padding: "5px 4px" }}>Lật ngang</button>
+                <button type="button" onClick={() => applyLayerFilter("flipV")} className="bvh-btn-surface" style={{ fontSize: "0.72rem", padding: "5px 4px" }}>Lật dọc</button>
               </div>
             </div>
           </aside>
@@ -1509,12 +1505,14 @@ export default function DrawingStudio({ onBack }: DrawingStudioProps) {
         {showRightPanel && (
           <aside
             style={{
-              width: "clamp(250px, 18vw, 320px)",
+              width: "clamp(265px, 19vw, 335px)",
+              boxSizing: "border-box",
               flexShrink: 0,
               background: "#ffffff",
               borderLeft: "2px solid #e2d4fa",
               padding: "12px",
               overflowY: "auto",
+              overflowX: "hidden",
               display: "flex",
               flexDirection: "column",
               gap: "12px",
@@ -1524,9 +1522,9 @@ export default function DrawingStudio({ onBack }: DrawingStudioProps) {
           >
             {/* Quản lý lớp (Layers) */}
             <div>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "4px" }}>
-                <span style={{ fontSize: "11px", fontWeight: 800, color: "#6336bf" }}>QUẢN LÝ LỚP (LAYERS)</span>
-                <button type="button" onClick={addLayer} className="bvh-btn-primary" style={{ fontSize: "10px", padding: "2px 8px" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "6px", flexWrap: "wrap", marginBottom: "6px" }}>
+                <span style={{ fontSize: "0.72rem", fontWeight: 800, color: "#6336bf" }}>QUẢN LÝ LỚP</span>
+                <button type="button" onClick={addLayer} className="bvh-btn-primary" style={{ fontSize: "0.72rem", padding: "4px 10px" }}>
                   + Thêm lớp
                 </button>
               </div>
@@ -1591,8 +1589,8 @@ export default function DrawingStudio({ onBack }: DrawingStudioProps) {
 
             {/* Nền Canvas */}
             <div>
-              <div style={{ fontSize: "11px", fontWeight: 800, color: "#6336bf", marginBottom: "4px" }}>NỀN CANVAS</div>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "4px" }}>
+              <div style={{ fontSize: "0.72rem", fontWeight: 800, color: "#6336bf", marginBottom: "5px" }}>NỀN CANVAS</div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "5px" }}>
                 {(
                   [
                     ["white", "Trắng"],
@@ -1608,7 +1606,7 @@ export default function DrawingStudio({ onBack }: DrawingStudioProps) {
                     type="button"
                     onClick={() => setBgKind(k)}
                     className="bvh-btn-surface"
-                    style={{ fontSize: "10px", padding: "4px", background: bgKind === k ? "#dff0d7" : "#fff" }}
+                    style={{ fontSize: "0.74rem", padding: "5px 4px", background: bgKind === k ? "#dff0d7" : "#fff" }}
                   >
                     {lbl}
                   </button>
@@ -1616,7 +1614,7 @@ export default function DrawingStudio({ onBack }: DrawingStudioProps) {
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: "6px", marginTop: "6px" }}>
                 <input type="color" value={bgColor} onChange={(e) => { setBgColor(e.target.value); setBgKind("color"); }} title="Màu nền" />
-                <label style={{ fontSize: "10px", fontWeight: 700, cursor: "pointer", background: "#f3edff", padding: "3px 8px", borderRadius: "6px" }}>
+                <label style={{ fontSize: "0.74rem", fontWeight: 700, cursor: "pointer", background: "#f3edff", padding: "4px 10px", borderRadius: "8px" }}>
                   📷 Tải ảnh nền
                   <input type="file" accept="image/*" onChange={handleUploadBgImage} style={{ display: "none" }} />
                 </label>
@@ -1625,12 +1623,12 @@ export default function DrawingStudio({ onBack }: DrawingStudioProps) {
 
             {/* Kích thước Canvas */}
             <div>
-              <div style={{ fontSize: "11px", fontWeight: 800, color: "#6336bf", marginBottom: "4px" }}>KÍCH THƯỚC CANVAS</div>
-              <div style={{ display: "flex", gap: "4px", marginBottom: "4px" }}>
-                <button type="button" onClick={() => applyCanvasSize(1280, 720)} className="bvh-btn-surface" style={{ flex: 1, fontSize: "10px", padding: "4px" }}>1280×720</button>
-                <button type="button" onClick={() => applyCanvasSize(1920, 1080)} className="bvh-btn-surface" style={{ flex: 1, fontSize: "10px", padding: "4px" }}>1920×1080</button>
+              <div style={{ fontSize: "0.72rem", fontWeight: 800, color: "#6336bf", marginBottom: "5px" }}>KÍCH THƯỚC CANVAS</div>
+              <div style={{ display: "flex", gap: "5px", marginBottom: "5px" }}>
+                <button type="button" onClick={() => applyCanvasSize(1280, 720)} className="bvh-btn-surface" style={{ flex: 1, fontSize: "0.74rem", padding: "5px 4px" }}>1280×720</button>
+                <button type="button" onClick={() => applyCanvasSize(1920, 1080)} className="bvh-btn-surface" style={{ flex: 1, fontSize: "0.74rem", padding: "5px 4px" }}>1920×1080</button>
               </div>
-              <div style={{ display: "flex", gap: "4px", alignItems: "center" }}>
+              <div style={{ display: "flex", gap: "4px", alignItems: "center", flexWrap: "wrap" }}>
                 <input
                   type="number"
                   value={customW}
@@ -1639,18 +1637,18 @@ export default function DrawingStudio({ onBack }: DrawingStudioProps) {
                     setCustomW(nw);
                     if (keepAspect) setCustomH(Math.round((nw * canvasH) / canvasW));
                   }}
-                  style={{ width: "60px", fontSize: "10px", padding: "3px", border: "1px solid #cbd5e1", borderRadius: "6px" }}
+                  style={{ width: "62px", fontSize: "0.75rem", padding: "4px", border: "1px solid #cbd5e1", borderRadius: "6px" }}
                 />
                 <span>×</span>
                 <input
                   type="number"
                   value={customH}
                   onChange={(e) => setCustomH(Number(e.target.value) || 600)}
-                  style={{ width: "60px", fontSize: "10px", padding: "3px", border: "1px solid #cbd5e1", borderRadius: "6px" }}
+                  style={{ width: "62px", fontSize: "0.75rem", padding: "4px", border: "1px solid #cbd5e1", borderRadius: "6px" }}
                 />
-                <button type="button" onClick={() => applyCanvasSize(customW, customH)} className="bvh-btn-teal" style={{ fontSize: "10px", padding: "4px 6px" }}>Áp dụng</button>
+                <button type="button" onClick={() => applyCanvasSize(customW, customH)} className="bvh-btn-teal" style={{ fontSize: "0.74rem", padding: "5px 8px" }}>Áp dụng</button>
               </div>
-              <label style={{ display: "flex", alignItems: "center", gap: "4px", fontSize: "10px", marginTop: "3px" }}>
+              <label style={{ display: "flex", alignItems: "center", gap: "5px", fontSize: "0.74rem", marginTop: "4px" }}>
                 <input type="checkbox" checked={keepAspect} onChange={(e) => setKeepAspect(e.target.checked)} />
                 Giữ tỷ lệ khung hình
               </label>
@@ -1658,11 +1656,11 @@ export default function DrawingStudio({ onBack }: DrawingStudioProps) {
 
             {/* Lưu và Xuất */}
             <div>
-              <div style={{ fontSize: "11px", fontWeight: 800, color: "#6336bf", marginBottom: "4px" }}>LƯU &amp; XUẤT TRANH</div>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "5px" }}>
-                <button type="button" onClick={handleExportPng} className="bvh-btn-teal" style={{ fontSize: "11px", padding: "6px" }}>💾 Tải PNG</button>
-                <button type="button" onClick={handleExportPdf} className="bvh-btn-primary" style={{ fontSize: "11px", padding: "6px" }}>📄 Xuất PDF</button>
-                <button type="button" onClick={handlePrint} className="bvh-btn-surface" style={{ fontSize: "11px", padding: "5px" }}>🖨️ In tranh</button>
+              <div style={{ fontSize: "0.72rem", fontWeight: 800, color: "#6336bf", marginBottom: "5px" }}>LƯU &amp; XUẤT TRANH</div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "6px" }}>
+                <button type="button" onClick={handleExportPng} className="bvh-btn-teal" style={{ fontSize: "0.78rem", padding: "7px 4px" }}>💾 Tải PNG</button>
+                <button type="button" onClick={handleExportPdf} className="bvh-btn-primary" style={{ fontSize: "0.78rem", padding: "7px 4px" }}>📄 Xuất PDF</button>
+                <button type="button" onClick={handlePrint} className="bvh-btn-surface" style={{ fontSize: "0.75rem", padding: "6px 4px" }}>🖨️ In tranh</button>
                 <button
                   type="button"
                   onClick={() => {
@@ -1670,12 +1668,12 @@ export default function DrawingStudio({ onBack }: DrawingStudioProps) {
                     setStatusMsg("Đã sao chép liên kết chia sẻ!");
                   }}
                   className="bvh-btn-surface"
-                  style={{ fontSize: "11px", padding: "5px" }}
+                  style={{ fontSize: "0.75rem", padding: "6px 4px" }}
                 >
                   🔗 Chia sẻ
                 </button>
-                <button type="button" onClick={handleSaveProjectJson} className="bvh-btn-surface" style={{ fontSize: "10px", padding: "5px" }}>📦 Lưu dự án</button>
-                <label className="bvh-btn-surface" style={{ fontSize: "10px", padding: "5px", textAlign: "center", cursor: "pointer" }}>
+                <button type="button" onClick={handleSaveProjectJson} className="bvh-btn-surface" style={{ fontSize: "0.74rem", padding: "6px 4px" }}>📦 Lưu dự án</button>
+                <label className="bvh-btn-surface" style={{ fontSize: "0.74rem", padding: "6px 4px", textAlign: "center", cursor: "pointer" }}>
                   📂 Mở dự án
                   <input type="file" accept=".json" onChange={handleLoadProjectJson} style={{ display: "none" }} />
                 </label>
